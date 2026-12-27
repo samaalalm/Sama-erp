@@ -19,14 +19,14 @@
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; }
-    .wrap { max-width: 1100px; margin: 0 auto; }
+    .wrap { max-width: 1120px; margin: 0 auto; }
     .topbar {
       display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
       background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px;
     }
     .title { font-size: 18px; font-weight: 700; }
     .status { font-size: 12px; color: var(--muted); }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     button, input, select {
       border-radius: 8px; border: 1px solid var(--border); padding: 8px 12px; font-size: 14px;
     }
@@ -39,46 +39,36 @@
     .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .tab.active { background: var(--accent); color: #052e16; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
-    .login-card { max-width: 460px; margin: 28px auto; }
-    .role-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
-    .role-btn { padding: 12px; text-align: center; background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
-    .role-btn.active { border-color: var(--accent); background: rgba(34,197,94,.18); color: #86efac; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+    .login-card { max-width: 420px; margin: 36px auto; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 8px; }
     .box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
     .box .k { font-size: 12px; color: var(--muted); }
     .box .v { font-size: 18px; font-weight: 700; margin-top: 4px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: right; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: right; vertical-align: middle; }
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
     .hide { display: none; }
     .msg { padding: 10px; border-radius: 8px; margin-bottom: 10px; font-size: 13px; }
     .msg.ok { background: rgba(34,197,94,.15); border: 1px solid var(--accent); color: #86efac; }
     .msg.err { background: rgba(239,68,68,.15); border: 1px solid var(--danger); color: #fca5a5; }
+    .pill { padding: 4px 8px; border-radius: 999px; font-size: 12px; background: var(--card-2); border: 1px solid var(--border); }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div id="alertBox" class="msg hide"></div>
 
-    <!-- شاشة الدخول -->
+    <!-- شاشة الدخول باليوزر والباسورد -->
     <section id="loginScreen" class="card login-card">
       <h2 style="margin-top:0">تسجيل الدخول — شركة سما</h2>
-      <div class="status" style="margin-bottom:12px">اختر القسم أو الحساب للدخول</div>
-
-      <div class="role-grid">
-        <button type="button" class="role-btn active" data-role="manager" onclick="selectRole('manager')">👑 الإدارة</button>
-        <button type="button" class="role-btn" data-role="warehouse" onclick="selectRole('warehouse')">📦 أمين المخزن</button>
-        <button type="button" class="role-btn" data-role="farm" onclick="selectRole('farm')">🌾 المزرعة</button>
-        <button type="button" class="role-btn" data-role="delegate" onclick="selectRole('delegate')">🚚 المناديب</button>
-      </div>
-
+      <div class="status" style="margin-bottom:12px">أدخل اسم المستخدم وكلمة المرور</div>
       <div class="row">
-        <select id="loginUserSelect" style="flex:1"></select>
+        <input id="loginUsername" type="text" placeholder="اسم المستخدم (مثال: admin)" style="width:100%" autocomplete="username" />
       </div>
       <div class="row">
-        <input id="loginPin" type="password" placeholder="رمز الدخول (الافتراضي: 1234)" style="flex:1" />
-        <button class="green" type="button" onclick="loginNow()">دخول</button>
+        <input id="loginPassword" type="password" placeholder="كلمة المرور" style="width:100%" autocomplete="current-password" />
       </div>
+      <button class="green" type="button" style="width:100%" onclick="loginNow()">دخول</button>
     </section>
 
     <!-- التطبيق بعد الدخول -->
@@ -89,61 +79,74 @@
           <div class="status" id="syncStatus">جاهز للمزامنة السحابية...</div>
         </div>
         <div class="actions">
+          <span id="sessionTimerPill" class="pill hide">⏱️ <span id="sessionTimerText"></span></span>
           <button class="green" type="button" onclick="syncNow()">🔄 مزامنة الآن</button>
           <button class="ghost" type="button" onclick="pullFromCloud(true)">⬇️ سحب من السحابة</button>
-          <button class="danger" type="button" onclick="logoutNow()">خروج</button>
+          <button class="danger" type="button" onclick="logoutNow('خروج يدوي')">خروج</button>
         </div>
       </div>
 
       <div class="tabs" id="tabsBar">
-        <button class="tab active" type="button" data-tab="warehouse" onclick="switchTab('warehouse')">المخزن</button>
-        <button class="tab" type="button" data-tab="farm" onclick="switchTab('farm')">المزرعة</button>
-        <button class="tab" type="button" data-tab="pickups" onclick="switchTab('pickups')">المسحوبات اليومية</button>
+        <button class="tab" type="button" data-tab="warehouse" onclick="switchTab('warehouse')">المخزن</button>
+        <button class="tab" type="button" data-tab="farm" onclick="switchTab('farm')">مخزن المزرعة</button>
+        <button class="tab" type="button" data-tab="delegates" onclick="switchTab('delegates')">المناديب</button>
         <button class="tab" type="button" data-tab="sales" onclick="switchTab('sales')">المبيعات</button>
-        <button class="tab" type="button" data-tab="users" onclick="switchTab('users')">المناديب والحسابات</button>
+        <button class="tab" type="button" data-tab="accounts" onclick="switchTab('accounts')">الحسابات</button>
         <button class="tab" type="button" data-tab="inventory" onclick="switchTab('inventory')">الجرد والأرشيف</button>
       </div>
 
-      <!-- المخزن -->
-      <section id="tab-warehouse" class="card">
-        <h3>رصيد المخزن حسب المقاس</h3>
+      <!-- مخزن الشركة -->
+      <section id="tab-warehouse" class="card hide">
+        <h3>رصيد مخزن الشركة حسب المقاس</h3>
         <div class="grid" id="stockGrid"></div>
         <div id="stockControls" class="row" style="margin-top:14px">
           <select id="stockSize"></select>
           <input id="stockDelta" type="number" placeholder="الكمية (مثال 50 أو -10)" />
-          <button class="green" type="button" onclick="adjustStock()">تحديث الرصيد</button>
+          <button class="green" type="button" onclick="adjustCompanyStock()">تحديث رصيد الشركة</button>
         </div>
       </section>
 
-      <!-- المزرعة -->
+      <!-- مخزن المزرعة المستقل -->
       <section id="tab-farm" class="card hide">
-        <h3>إنتاج وكراتين المزرعة</h3>
-        <div class="row">
+        <h3>مخزن المزرعة (مستقل تماماً عن مخزن الشركة)</h3>
+        <div class="grid" id="farmStockGrid"></div>
+        <div class="row" style="margin-top:14px">
           <select id="farmSize"></select>
-          <input id="farmQty" type="number" min="1" placeholder="عدد الكراتين الواردة" />
-          <button class="green" type="button" onclick="addFarmProduction()">ترحيل للمخزن</button>
+          <input id="farmQty" type="number" min="1" placeholder="إنتاج/رصيد المزرعة" />
+          <button class="green" type="button" onclick="addFarmStock()">إضافة لمخزن المزرعة</button>
+        </div>
+        <div id="farmTransferRow" class="row">
+          <select id="transferSize"></select>
+          <input id="transferQty" type="number" min="1" placeholder="كمية للترحيل إلى مخزن الشركة" />
+          <button class="warn" type="button" onclick="transferFarmToCompany()">ترحيل إلى مخزن الشركة</button>
         </div>
         <table>
-          <thead><tr><th>المقاس</th><th>الكمية</th><th>التاريخ</th></tr></thead>
+          <thead><tr><th>المقاس</th><th>الكمية</th><th>النوع</th><th>التاريخ</th></tr></thead>
           <tbody id="farmTable"></tbody>
         </table>
       </section>
 
-      <!-- المسحوبات اليومية -->
-      <section id="tab-pickups" class="card hide">
+      <!-- صفحة المناديب المستقلة -->
+      <section id="tab-delegates" class="card hide">
         <div class="row" style="justify-content:space-between">
-          <h3>مسحوبات المناديب اليومية (<span id="activeDateLabel"></span>)</h3>
-          <button id="resetDayBtn" class="warn" type="button" onclick="resetDelegatesForNewDay()">🔄 تصفير اليوم القديم (حفظ في الجرد)</button>
+          <h3>صفحة المناديب — السحب والتجديد والحذف (<span id="activeDateLabel"></span>)</h3>
+          <div class="row" style="margin:0">
+            <button id="renewDayBtn" class="warn" type="button" onclick="renewDelegatesDay()">🔄 تجديد/تصفير اليوم (حفظ في الجرد)</button>
+          </div>
         </div>
-        <div class="row">
+
+        <div id="delegatePickupForm" class="row">
           <select id="pickupDelegate"></select>
           <select id="pickupSize"></select>
-          <input id="pickupQty" type="number" min="1" placeholder="العدد" />
+          <input id="pickupQty" type="number" min="1" placeholder="كمية السحب" />
           <button class="green" type="button" onclick="addPickup()">تسجيل سحب</button>
         </div>
+
         <table>
-          <thead><tr><th>المندوب</th><th>المقاس</th><th>الكمية</th><th>الوقت</th></tr></thead>
-          <tbody id="pickupsTable"></tbody>
+          <thead>
+            <tr><th>المندوب</th><th>المقاس</th><th>المسحوب اليوم</th><th>الوقت</th><th>إجراء</th></tr>
+          </thead>
+          <tbody id="delegatesTable"></tbody>
         </table>
       </section>
 
@@ -163,29 +166,43 @@
         </table>
       </section>
 
-      <!-- المناديب والحسابات -->
-      <section id="tab-users" class="card hide">
-        <h3>إدارة المناديب والموظفين</h3>
+      <!-- صفحة الحسابات الخاصة بالإدارة -->
+      <section id="tab-accounts" class="card hide">
+        <h3>إدارة الحسابات والصلاحيات</h3>
+
+        <div class="box" style="margin-bottom:14px">
+          <div class="k" style="margin-bottom:8px">تغيير كلمة مرور الإدارة ومدّة جلسة المناديب (بالدقائق)</div>
+          <div class="row" style="margin:0">
+            <input id="adminNewPassword" type="password" placeholder="كلمة مرور الإدارة الجديدة" />
+            <input id="delegateTimeoutMinutes" type="number" min="1" max="1440" placeholder="مدة جلسة المندوب (دقيقة)" style="width:220px" />
+            <button class="warn" type="button" onclick="updateAdminSettings()">حفظ إعدادات الإدارة</button>
+          </div>
+        </div>
+
         <div class="row">
-          <input id="newUserName" type="text" placeholder="اسم المندوب أو الموظف" />
+          <input id="newUserName" type="text" placeholder="الاسم الظاهر" />
+          <input id="newUserUsername" type="text" placeholder="اسم المستخدم (username)" />
+          <input id="newUserPassword" type="text" placeholder="كلمة المرور" value="1234" style="width:140px" />
           <select id="newUserRole">
             <option value="delegate">مندوب</option>
             <option value="warehouse">أمين مخزن</option>
             <option value="farm">مدير مزرعة</option>
-            <option value="manager">مدير</option>
+            <option value="manager">الإدارة</option>
           </select>
-          <input id="newUserPin" type="text" placeholder="رمز الدخول (افتراضي 1234)" value="1234" style="width:170px" />
-          <button class="green" type="button" onclick="addUser()">إضافة حساب</button>
+          <button class="green" type="button" onclick="addAccount()">إضافة حساب</button>
         </div>
+
         <table>
-          <thead><tr><th>الاسم</th><th>الدور</th><th>إجراء</th></tr></thead>
-          <tbody id="usersTable"></tbody>
+          <thead>
+            <tr><th>الاسم</th><th>اليوزر</th><th>الدور</th><th>كلمة المرور</th><th>إجراء</th></tr>
+          </thead>
+          <tbody id="accountsTable"></tbody>
         </table>
       </section>
 
       <!-- الجرد والأرشيف -->
       <section id="tab-inventory" class="card hide">
-        <h3>أرشيف الجرد اليومي</h3>
+        <h3>أرشيف الجرد وسجل المناديب المحذوفين</h3>
         <div id="archiveList"></div>
       </section>
     </div>
@@ -196,13 +213,13 @@
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_1JhA7DpNBxSgfPsaVDZOSQ_BY7z6VHg";
     const SAMA_TABLE = "sama_state";
     const SAMA_ROW_ID = "sama_main_state";
-    const LOCAL_KEY = "sama_erp_local_state_v2";
+    const LOCAL_KEY = "sama_erp_local_state_v3";
 
     const SIZES = ["J", "XL", "L1", "L2", "M", "S", "VS", "D", "B"];
     const ROLE_NAMES = {
       manager: "الإدارة",
       warehouse: "أمين المخزن",
-      farm: "المزرعة",
+      farm: "مدير المزرعة",
       delegate: "مندوب"
     };
 
@@ -217,10 +234,7 @@
       async pull() {
         const url = `${SUPABASE_URL}/rest/v1/${SAMA_TABLE}?id=eq.${encodeURIComponent(SAMA_ROW_ID)}&select=id,data`;
         const res = await fetch(url, { method: "GET", headers: this.headers() });
-        if (!res.ok) {
-          const txt = await res.text();
-          throw new Error(`فشل السحب (${res.status}): ${txt}`);
-        }
+        if (!res.ok) throw new Error(`فشل السحب (${res.status}): ${await res.text()}`);
         const rows = await res.json();
         return rows.length && rows[0].data ? rows[0].data : null;
       },
@@ -231,10 +245,7 @@
           headers: this.headers({ "Prefer": "return=representation" }),
           body: JSON.stringify({ data: appState })
         });
-        if (!patchRes.ok) {
-          const txt = await patchRes.text();
-          throw new Error(`فشل التحديث (${patchRes.status}): ${txt}`);
-        }
+        if (!patchRes.ok) throw new Error(`فشل التحديث (${patchRes.status}): ${await res.text()}`);
         const updated = await patchRes.json();
         if (Array.isArray(updated) && updated.length > 0) return updated[0];
 
@@ -243,25 +254,28 @@
           headers: this.headers({ "Prefer": "return=representation" }),
           body: JSON.stringify({ id: SAMA_ROW_ID, data: appState })
         });
-        if (!postRes.ok) {
-          const txt = await postRes.text();
-          throw new Error(`فشل الإنشاء (${postRes.status}): ${txt}`);
-        }
+        if (!postRes.ok) throw new Error(`فشل الإنشاء (${postRes.status}): ${await res.text()}`);
         return (await postRes.json())[0];
       }
     };
 
+    function emptySizesMap() {
+      const m = {};
+      SIZES.forEach(s => m[s] = 0);
+      return m;
+    }
+
     function createDefaultState() {
-      const stock = {};
-      SIZES.forEach(s => stock[s] = 0);
       return {
         activeDate: new Date().toISOString().slice(0, 10),
-        stock,
+        delegateSessionMinutes: 15,
+        stock: emptySizesMap(),
+        farmStock: emptySizesMap(),
         users: [
-          { id: "mgr_1", name: "المدير العام", role: "manager", pin: "1234" },
-          { id: "wh_1", name: "أمين المخزن", role: "warehouse", pin: "1234" },
-          { id: "farm_1", name: "مدير المزرعة", role: "farm", pin: "1234" },
-          { id: "del_1", name: "مندوب 1", role: "delegate", pin: "1234" }
+          { id: "mgr_1", name: "المدير العام", username: "admin", password: "123", role: "manager" },
+          { id: "wh_1", name: "أمين المخزن", username: "store", password: "123", role: "warehouse" },
+          { id: "farm_1", name: "مدير المزرعة", username: "farm", password: "123", role: "farm" },
+          { id: "del_1", name: "مندوب 1", username: "del1", password: "123", role: "delegate" }
         ],
         farmLog: [],
         dailyPickups: [],
@@ -271,14 +285,28 @@
     }
 
     let state = loadLocal();
-    let selectedLoginRole = "manager";
     let currentUser = null;
+    let sessionExpiresAt = null;
+    let timerInterval = null;
+
+    function normalizeState(raw) {
+      const def = createDefaultState();
+      const merged = { ...def, ...(raw || {}) };
+      merged.stock = { ...emptySizesMap(), ...(merged.stock || {}) };
+      merged.farmStock = { ...emptySizesMap(), ...(merged.farmStock || {}) };
+      merged.users = Array.isArray(merged.users) ? merged.users : def.users;
+      merged.farmLog = Array.isArray(merged.farmLog) ? merged.farmLog : [];
+      merged.dailyPickups = Array.isArray(merged.dailyPickups) ? merged.dailyPickups : [];
+      merged.salesLog = Array.isArray(merged.salesLog) ? merged.salesLog : [];
+      merged.inventoryArchive = Array.isArray(merged.inventoryArchive) ? merged.inventoryArchive : [];
+      merged.delegateSessionMinutes = Number(merged.delegateSessionMinutes) > 0 ? Number(merged.delegateSessionMinutes) : 15;
+      return merged;
+    }
 
     function loadLocal() {
       try {
         const raw = localStorage.getItem(LOCAL_KEY);
-        if (!raw) return createDefaultState();
-        return { ...createDefaultState(), ...JSON.parse(raw) };
+        return raw ? normalizeState(JSON.parse(raw)) : createDefaultState();
       } catch {
         return createDefaultState();
       }
@@ -299,45 +327,72 @@
       if (el) el.textContent = text;
     }
 
-    function selectRole(role) {
-      selectedLoginRole = role;
-      document.querySelectorAll(".role-btn").forEach(b => b.classList.toggle("active", b.dataset.role === role));
-      const users = state.users.filter(u => u.role === role);
-      const sel = document.getElementById("loginUserSelect");
-      sel.innerHTML = users.length
-        ? users.map(u => `<option value="${u.id}">${u.name}</option>`).join("")
-        : `<option value="">لا يوجد حسابات لهذا القسم</option>`;
+    function startDelegateTimer() {
+      stopDelegateTimer();
+      const mins = Number(state.delegateSessionMinutes) || 15;
+      sessionExpiresAt = Date.now() + mins * 60 * 1000;
+      const pill = document.getElementById("sessionTimerPill");
+      pill.classList.remove("hide");
+
+      const tick = () => {
+        const leftMs = sessionExpiresAt - Date.now();
+        if (leftMs <= 0) {
+          logoutNow("انتهى وقت جلسة المندوب وتم الإغلاق الفوري.");
+          return;
+        }
+        const totalSec = Math.ceil(leftMs / 1000);
+        const m = String(Math.floor(totalSec / 60)).padStart(2, "0");
+        const s = String(totalSec % 60).padStart(2, "0");
+        document.getElementById("sessionTimerText").textContent = `${m}:${s}`;
+      };
+
+      tick();
+      timerInterval = setInterval(tick, 1000);
+    }
+
+    function stopDelegateTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = null;
+      sessionExpiresAt = null;
+      const pill = document.getElementById("sessionTimerPill");
+      if (pill) pill.classList.add("hide");
     }
 
     function loginNow() {
-      const userId = document.getElementById("loginUserSelect").value;
-      const pin = (document.getElementById("loginPin").value || "1234").trim();
-      const user = state.users.find(u => u.id === userId);
-      if (!user) return showAlert("اختر حساباً صحيحاً أولاً.", "err");
-      if ((user.pin || "1234") !== pin) return showAlert("رمز الدخول غير صحيح.", "err");
+      const username = document.getElementById("loginUsername").value.trim().toLowerCase();
+      const password = document.getElementById("loginPassword").value;
+      const user = state.users.find(u => (u.username || "").toLowerCase() === username && u.password === password);
+      if (!user) return showAlert("اسم المستخدم أو كلمة المرور غير صحيحة.", "err");
 
       currentUser = user;
+      document.getElementById("loginUsername").value = "";
+      document.getElementById("loginPassword").value = "";
       document.getElementById("loginScreen").classList.add("hide");
       document.getElementById("appScreen").classList.remove("hide");
       document.getElementById("currentUserLabel").textContent = `${user.name} (${ROLE_NAMES[user.role] || user.role})`;
+
+      if (user.role === "delegate") startDelegateTimer();
+      else stopDelegateTimer();
+
       applyPermissions();
       renderAll();
     }
 
-    function logoutNow() {
+    function logoutNow(reason = "") {
+      stopDelegateTimer();
       currentUser = null;
       document.getElementById("appScreen").classList.add("hide");
       document.getElementById("loginScreen").classList.remove("hide");
-      selectRole(selectedLoginRole);
+      if (reason) showAlert(reason, "err");
     }
 
     function applyPermissions() {
       const role = currentUser?.role;
       const allowedTabs = {
-        manager: ["warehouse", "farm", "pickups", "sales", "users", "inventory"],
-        warehouse: ["warehouse", "pickups", "inventory"],
-        farm: ["farm", "warehouse"],
-        delegate: ["pickups", "sales"]
+        manager: ["warehouse", "farm", "delegates", "sales", "accounts", "inventory"],
+        warehouse: ["warehouse", "delegates", "inventory"],
+        farm: ["farm"],
+        delegate: ["delegates", "sales"]
       }[role] || ["warehouse"];
 
       document.querySelectorAll("#tabsBar .tab").forEach(btn => {
@@ -345,10 +400,16 @@
       });
 
       document.getElementById("stockControls").classList.toggle("hide", !["manager", "warehouse"].includes(role));
-      document.getElementById("resetDayBtn").classList.toggle("hide", role !== "manager");
+      document.getElementById("farmTransferRow").classList.toggle("hide", role !== "manager");
+      document.getElementById("renewDayBtn").classList.toggle("hide", !["manager", "warehouse"].includes(role));
 
-      const firstTab = allowedTabs[0];
-      switchTab(firstTab);
+      switchTab(allowedTabs[0]);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll("#tabsBar .tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.querySelectorAll("section[id^='tab-']").forEach(s => s.classList.add("hide"));
+      document.getElementById(`tab-${tabName}`).classList.remove("hide");
     }
 
     async function saveAndSync() {
@@ -358,25 +419,28 @@
         setStatus("جاري الرفع إلى Supabase...");
         await CloudAdapter.push(state);
         setStatus("تمت المزامنة: " + new Date().toLocaleTimeString("ar-EG"));
-        showAlert("تم حفظ البيانات ورفعها إلى السحابة بنجاح ✅", "ok");
+        showAlert("تم الحفظ والمزامنة مع السحابة بنجاح ✅", "ok");
       } catch (err) {
         setStatus("فشل الرفع السحابي");
         showAlert(err.message, "err");
       }
     }
 
-    async function syncNow() {
-      await saveAndSync();
-    }
+    async function syncNow() { await saveAndSync(); }
 
     async function pullFromCloud(showMsg = false) {
       try {
         setStatus("جاري السحب من Supabase...");
         const remote = await CloudAdapter.pull();
         if (remote && typeof remote === "object") {
-          state = { ...createDefaultState(), ...remote };
+          state = normalizeState(remote);
           saveLocal();
-          selectRole(selectedLoginRole);
+          if (currentUser) {
+            const refreshed = state.users.find(u => u.id === currentUser.id);
+            if (!refreshed) return logoutNow("تم إيقاف حسابك من الإدارة.");
+            currentUser = refreshed;
+            applyPermissions();
+          }
           renderAll();
           setStatus("تم السحب: " + new Date().toLocaleTimeString("ar-EG"));
           if (showMsg) showAlert("تم سحب أحدث البيانات من السحابة ✅", "ok");
@@ -387,13 +451,7 @@
       }
     }
 
-    function switchTab(tabName) {
-      document.querySelectorAll("#tabsBar .tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
-      document.querySelectorAll("section[id^='tab-']").forEach(s => s.classList.add("hide"));
-      document.getElementById(`tab-${tabName}`).classList.remove("hide");
-    }
-
-    function adjustStock() {
+    function adjustCompanyStock() {
       const size = document.getElementById("stockSize").value;
       const delta = Number(document.getElementById("stockDelta").value || 0);
       if (!delta) return;
@@ -402,18 +460,30 @@
       saveAndSync();
     }
 
-    function addFarmProduction() {
+    function addFarmStock() {
       const size = document.getElementById("farmSize").value;
       const qty = Number(document.getElementById("farmQty").value || 0);
       if (qty <= 0) return;
-      state.farmLog.push({ id: "fm_" + Date.now(), size, qty, date: new Date().toISOString().slice(0, 10) });
-      state.stock[size] = (state.stock[size] || 0) + qty;
+      state.farmStock[size] = (state.farmStock[size] || 0) + qty;
+      state.farmLog.push({ id: "fm_" + Date.now(), size, qty, type: "إنتاج مزرعة", date: new Date().toISOString().slice(0, 10) });
       document.getElementById("farmQty").value = "";
       saveAndSync();
     }
 
+    function transferFarmToCompany() {
+      const size = document.getElementById("transferSize").value;
+      const qty = Number(document.getElementById("transferQty").value || 0);
+      if (qty <= 0) return;
+      if ((state.farmStock[size] || 0) < qty) return showAlert("الرصيد في مخزن المزرعة غير كافٍ للترحيل.", "err");
+      state.farmStock[size] -= qty;
+      state.stock[size] = (state.stock[size] || 0) + qty;
+      state.farmLog.push({ id: "tr_" + Date.now(), size, qty, type: "ترحيل لمخزن الشركة", date: new Date().toISOString().slice(0, 10) });
+      document.getElementById("transferQty").value = "";
+      saveAndSync();
+    }
+
     function addPickup() {
-      const delegateId = document.getElementById("pickupDelegate").value;
+      const delegateId = currentUser.role === "delegate" ? currentUser.id : document.getElementById("pickupDelegate").value;
       const size = document.getElementById("pickupSize").value;
       const qty = Number(document.getElementById("pickupQty").value || 0);
       if (!delegateId || qty <= 0) return;
@@ -431,8 +501,43 @@
       saveAndSync();
     }
 
+    async function renewDelegatesDay() {
+      if (!confirm("تجديد وتصفير مسحوبات اليوم؟ سيتم حفظ المسحوب القديم في الجرد.")) return;
+      const todayStr = new Date().toISOString().slice(0, 10);
+      if (state.dailyPickups.length > 0) {
+        state.inventoryArchive.push({
+          id: "arch_" + Date.now(),
+          date: state.activeDate || todayStr,
+          reason: "تجديد يوم المناديب",
+          pickups: JSON.parse(JSON.stringify(state.dailyPickups))
+        });
+      }
+      state.dailyPickups = [];
+      state.activeDate = todayStr;
+      await saveAndSync();
+    }
+
+    async function deleteDelegateKeepHistory(delegateId) {
+      if (!confirm("حذف المندوب مع الاحتفاظ بمسحوباته ومبيعاته في الجرد؟")) return;
+      const user = state.users.find(u => u.id === delegateId);
+      const pickups = state.dailyPickups.filter(p => p.delegateId === delegateId);
+      const sales = state.salesLog.filter(s => s.delegateId === delegateId);
+      if (pickups.length || sales.length) {
+        state.inventoryArchive.push({
+          id: "del_" + Date.now(),
+          date: new Date().toISOString().slice(0, 10),
+          reason: `حذف مندوب (${user ? user.name : delegateId})`,
+          pickups: JSON.parse(JSON.stringify(pickups)),
+          sales: JSON.parse(JSON.stringify(sales))
+        });
+      }
+      state.users = state.users.filter(u => u.id !== delegateId);
+      state.dailyPickups = state.dailyPickups.filter(p => p.delegateId !== delegateId);
+      await saveAndSync();
+    }
+
     function addSale() {
-      const delegateId = document.getElementById("saleDelegate").value;
+      const delegateId = currentUser.role === "delegate" ? currentUser.id : document.getElementById("saleDelegate").value;
       const size = document.getElementById("saleSize").value;
       const qty = Number(document.getElementById("saleQty").value || 0);
       const total = Number(document.getElementById("saleTotal").value || 0);
@@ -452,59 +557,75 @@
       saveAndSync();
     }
 
-    function addUser() {
-      const name = document.getElementById("newUserName").value.trim();
-      const role = document.getElementById("newUserRole").value;
-      const pin = (document.getElementById("newUserPin").value || "1234").trim();
-      if (!name) return;
-      state.users.push({ id: "u_" + Date.now(), name, role, pin });
-      document.getElementById("newUserName").value = "";
+    function updateAdminSettings() {
+      const newPass = document.getElementById("adminNewPassword").value.trim();
+      const mins = Number(document.getElementById("delegateTimeoutMinutes").value);
+      if (newPass) {
+        state.users = state.users.map(u => u.role === "manager" ? { ...u, password: newPass } : u);
+        if (currentUser?.role === "manager") currentUser.password = newPass;
+      }
+      if (mins > 0) state.delegateSessionMinutes = mins;
+      document.getElementById("adminNewPassword").value = "";
       saveAndSync();
     }
 
-    async function resetDelegatesForNewDay() {
-      if (!confirm("هل تريد تصفير مسحوبات المناديب لبدء يوم جديد؟ سيتم حفظ كل المسحوب القديم في الجرد.")) return;
-      const todayStr = new Date().toISOString().slice(0, 10);
-      if (!Array.isArray(state.inventoryArchive)) state.inventoryArchive = [];
-      if (state.dailyPickups.length > 0) {
-        state.inventoryArchive.push({
-          id: "arch_" + Date.now(),
-          date: state.activeDate || todayStr,
-          reason: "تصفير يومي",
-          pickups: JSON.parse(JSON.stringify(state.dailyPickups))
-        });
+    function addAccount() {
+      const name = document.getElementById("newUserName").value.trim();
+      const username = document.getElementById("newUserUsername").value.trim().toLowerCase();
+      const password = document.getElementById("newUserPassword").value.trim() || "1234";
+      const role = document.getElementById("newUserRole").value;
+      if (!name || !username) return showAlert("أدخل الاسم واسم المستخدم.", "err");
+      if (state.users.some(u => (u.username || "").toLowerCase() === username)) {
+        return showAlert("اسم المستخدم مستخدم بالفعل.", "err");
       }
-      state.dailyPickups = [];
-      state.activeDate = todayStr;
-      await saveAndSync();
+      state.users.push({ id: "u_" + Date.now(), name, username, password, role });
+      document.getElementById("newUserName").value = "";
+      document.getElementById("newUserUsername").value = "";
+      saveAndSync();
     }
 
-    async function deleteDelegateKeepHistory(delegateId) {
-      if (!confirm("هل تريد حذف هذا المندوب؟ ستبقى مسحوباته ومبيعاته القديمة محفوظة في الجرد.")) return;
-      if (!Array.isArray(state.inventoryArchive)) state.inventoryArchive = [];
-      const delegatePickups = state.dailyPickups.filter(p => p.delegateId === delegateId);
-      if (delegatePickups.length > 0) {
-        const user = state.users.find(u => u.id === delegateId);
-        state.inventoryArchive.push({
-          id: "del_" + Date.now(),
-          date: new Date().toISOString().slice(0, 10),
-          reason: `حذف مندوب (${user ? user.name : delegateId})`,
-          pickups: JSON.parse(JSON.stringify(delegatePickups))
-        });
-      }
-      state.users = state.users.filter(u => u.id !== delegateId);
-      state.dailyPickups = state.dailyPickups.filter(p => p.delegateId !== delegateId);
-      await saveAndSync();
+    function editAccount(userId) {
+      const u = state.users.find(x => x.id === userId);
+      if (!u) return;
+      const name = prompt("الاسم:", u.name);
+      if (name === null) return;
+      const username = prompt("اسم المستخدم:", u.username);
+      if (username === null) return;
+      const password = prompt("كلمة المرور:", u.password);
+      if (password === null) return;
+      const role = prompt("الدور (manager / warehouse / farm / delegate):", u.role);
+      if (!["manager", "warehouse", "farm", "delegate"].includes(role)) return;
+      u.name = name.trim() || u.name;
+      u.username = username.trim().toLowerCase() || u.username;
+      u.password = password.trim() || u.password;
+      u.role = role;
+      saveAndSync();
+    }
+
+    function deleteAccount(userId) {
+      if (userId === currentUser?.id) return showAlert("لا يمكنك حذف حسابك الحالي.", "err");
+      const u = state.users.find(x => x.id === userId);
+      if (!u) return;
+      if (u.role === "delegate") return deleteDelegateKeepHistory(userId);
+      if (!confirm(`حذف حساب ${u.name}؟`)) return;
+      state.users = state.users.filter(x => x.id !== userId);
+      saveAndSync();
     }
 
     function renderAll() {
       document.getElementById("activeDateLabel").textContent = state.activeDate || "";
+      document.getElementById("delegateTimeoutMinutes").value = state.delegateSessionMinutes || 15;
+
       document.getElementById("stockGrid").innerHTML = SIZES.map(s => `
         <div class="box"><div class="k">مقاس ${s}</div><div class="v">${state.stock[s] ?? 0}</div></div>
       `).join("");
 
+      document.getElementById("farmStockGrid").innerHTML = SIZES.map(s => `
+        <div class="box"><div class="k">مزرعة ${s}</div><div class="v">${state.farmStock[s] ?? 0}</div></div>
+      `).join("");
+
       const sizeOpts = SIZES.map(s => `<option value="${s}">${s}</option>`).join("");
-      ["stockSize", "farmSize", "pickupSize", "saleSize"].forEach(id => {
+      ["stockSize", "farmSize", "transferSize", "pickupSize", "saleSize"].forEach(id => {
         const el = document.getElementById(id);
         const prev = el.value;
         el.innerHTML = sizeOpts;
@@ -512,47 +633,68 @@
       });
 
       const delegates = state.users.filter(u => u.role === "delegate");
-      const delOpts = delegates.map(u => `<option value="${u.id}">${u.name}</option>`).join("");
-      ["pickupDelegate", "saleDelegate"].forEach(id => {
-        const el = document.getElementById(id);
-        const prev = el.value;
-        el.innerHTML = delOpts || `<option value="">لا يوجد مناديب</option>`;
-        if (prev) el.value = prev;
-      });
+      const delSelect = document.getElementById("pickupDelegate");
+      const saleSelect = document.getElementById("saleDelegate");
+      if (currentUser?.role === "delegate") {
+        delSelect.innerHTML = `<option value="${currentUser.id}">${currentUser.name}</option>`;
+        saleSelect.innerHTML = `<option value="${currentUser.id}">${currentUser.name}</option>`;
+      } else {
+        const opts = delegates.map(u => `<option value="${u.id}">${u.name}</option>`).join("") || `<option value="">لا يوجد مناديب</option>`;
+        delSelect.innerHTML = opts;
+        saleSelect.innerHTML = opts;
+      }
 
-      document.getElementById("farmTable").innerHTML = (state.farmLog || []).map(f => `
-        <tr><td>${f.size}</td><td>${f.qty}</td><td>${f.date}</td></tr>
+      document.getElementById("farmTable").innerHTML = state.farmLog.slice().reverse().map(f => `
+        <tr><td>${f.size}</td><td>${f.qty}</td><td>${f.type || "إنتاج"}</td><td>${f.date}</td></tr>
       `).join("");
 
-      document.getElementById("pickupsTable").innerHTML = (state.dailyPickups || []).map(p => `
-        <tr><td>${p.delegateName}</td><td>${p.size}</td><td>${p.qty}</td><td>${p.time || ""}</td></tr>
-      `).join("");
+      const visiblePickups = currentUser?.role === "delegate"
+        ? state.dailyPickups.filter(p => p.delegateId === currentUser.id)
+        : state.dailyPickups;
 
-      document.getElementById("salesTable").innerHTML = (state.salesLog || []).map(s => `
-        <tr><td>${s.delegateName}</td><td>${s.size}</td><td>${s.qty}</td><td>${s.total}</td><td>${s.date || ""}</td></tr>
-      `).join("");
-
-      document.getElementById("usersTable").innerHTML = (state.users || []).map(u => `
+      document.getElementById("delegatesTable").innerHTML = visiblePickups.slice().reverse().map(p => `
         <tr>
-          <td>${u.name}</td>
-          <td>${ROLE_NAMES[u.role] || u.role}</td>
-          <td>${u.role === "delegate" ? `<button class="danger" type="button" onclick="deleteDelegateKeepHistory('${u.id}')">🗑️ حذف</button>` : "—"}</td>
+          <td>${p.delegateName}</td>
+          <td>${p.size}</td>
+          <td>${p.qty}</td>
+          <td>${p.time || ""}</td>
+          <td>${currentUser?.role === "manager" ? `<button class="danger" type="button" onclick="deleteDelegateKeepHistory('${p.delegateId}')">حذف المندوب</button>` : "—"}</td>
         </tr>
       `).join("");
 
-      document.getElementById("archiveList").innerHTML = (state.inventoryArchive || []).length
+      const visibleSales = currentUser?.role === "delegate"
+        ? state.salesLog.filter(s => s.delegateId === currentUser.id)
+        : state.salesLog;
+
+      document.getElementById("salesTable").innerHTML = visibleSales.slice().reverse().map(s => `
+        <tr><td>${s.delegateName}</td><td>${s.size}</td><td>${s.qty}</td><td>${s.total}</td><td>${s.date || ""}</td></tr>
+      `).join("");
+
+      document.getElementById("accountsTable").innerHTML = state.users.map(u => `
+        <tr>
+          <td>${u.name}</td>
+          <td>${u.username || "—"}</td>
+          <td>${ROLE_NAMES[u.role] || u.role}</td>
+          <td>${u.password || "—"}</td>
+          <td class="row" style="margin:0">
+            <button type="button" onclick="editAccount('${u.id}')">تعديل</button>
+            <button class="danger" type="button" onclick="deleteAccount('${u.id}')">حذف</button>
+          </td>
+        </tr>
+      `).join("");
+
+      document.getElementById("archiveList").innerHTML = state.inventoryArchive.length
         ? state.inventoryArchive.slice().reverse().map(a => `
             <div class="box" style="margin-bottom:8px">
-              <div class="k">${a.date} — ${a.reason || "أرشيف"} (${(a.pickups || []).length} حركة)</div>
+              <div class="k">${a.date} — ${a.reason || "أرشيف"} (${(a.pickups || []).length} سحب)</div>
               <div style="font-size:13px;margin-top:6px">
-                ${(a.pickups || []).map(p => `• ${p.delegateName}: ${p.size} (${p.qty})`).join(" | ")}
+                ${(a.pickups || []).map(p => `• ${p.delegateName}: ${p.size} (${p.qty})`).join(" | ") || "لا توجد مسحوبات"}
               </div>
             </div>
           `).join("")
         : `<div class="status">لا يوجد أرشيف جرد محفوظ حتى الآن.</div>`;
     }
 
-    selectRole("manager");
     renderAll();
     pullFromCloud(false);
   </script>
