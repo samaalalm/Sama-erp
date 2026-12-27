@@ -69,6 +69,9 @@
         <input id="loginPassword" type="password" placeholder="كلمة المرور" style="width:100%" autocomplete="current-password" />
       </div>
       <button class="green" type="button" style="width:100%" onclick="loginNow()">دخول</button>
+      <button class="ghost" type="button" style="width:100%;margin-top:8px" onclick="ensureDefaultAdmin()">
+        استعادة حساب الإدارة الافتراضي (admin / 123)
+      </button>
     </section>
 
     <!-- التطبيق بعد الدخول -->
@@ -213,7 +216,7 @@
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_1JhA7DpNBxSgfPsaVDZOSQ_BY7z6VHg";
     const SAMA_TABLE = "sama_state";
     const SAMA_ROW_ID = "sama_main_state";
-    const LOCAL_KEY = "sama_erp_local_state_v3";
+    const LOCAL_KEY = "sama_erp_local_state_v4";
 
     const SIZES = ["J", "XL", "L1", "L2", "M", "S", "VS", "D", "B"];
     const ROLE_NAMES = {
@@ -294,7 +297,7 @@
       const merged = { ...def, ...(raw || {}) };
       merged.stock = { ...emptySizesMap(), ...(merged.stock || {}) };
       merged.farmStock = { ...emptySizesMap(), ...(merged.farmStock || {}) };
-      merged.users = Array.isArray(merged.users) ? merged.users : def.users;
+      merged.users = Array.isArray(merged.users) && merged.users.length ? merged.users : def.users;
       merged.farmLog = Array.isArray(merged.farmLog) ? merged.farmLog : [];
       merged.dailyPickups = Array.isArray(merged.dailyPickups) ? merged.dailyPickups : [];
       merged.salesLog = Array.isArray(merged.salesLog) ? merged.salesLog : [];
@@ -325,6 +328,21 @@
     function setStatus(text) {
       const el = document.getElementById("syncStatus");
       if (el) el.textContent = text;
+    }
+
+    function ensureDefaultAdmin() {
+      const exists = state.users.some(u => (u.username || "").toLowerCase() === "admin" && u.role === "manager");
+      if (!exists) {
+        state.users.unshift({
+          id: "mgr_default",
+          name: "المدير العام",
+          username: "admin",
+          password: "123",
+          role: "manager"
+        });
+        saveLocal();
+      }
+      showAlert("تم تجهيز حساب الإدارة: admin / 123 (اضغط دخول أو احفظه من صفحة الحسابات).", "ok");
     }
 
     function startDelegateTimer() {
@@ -359,9 +377,20 @@
     }
 
     function loginNow() {
-      const username = document.getElementById("loginUsername").value.trim().toLowerCase();
+      const rawUser = document.getElementById("loginUsername").value.trim();
+      const username = rawUser.toLowerCase();
       const password = document.getElementById("loginPassword").value;
-      const user = state.users.find(u => (u.username || "").toLowerCase() === username && u.password === password);
+
+      let user = state.users.find(u =>
+        ((u.username || "").toLowerCase() === username || (u.name || "").toLowerCase() === username) &&
+        (u.password || u.pin) === password
+      );
+
+      if (!user && username === "admin" && password === "123") {
+        ensureDefaultAdmin();
+        user = state.users.find(u => u.username === "admin");
+      }
+
       if (!user) return showAlert("اسم المستخدم أو كلمة المرور غير صحيحة.", "err");
 
       currentUser = user;
