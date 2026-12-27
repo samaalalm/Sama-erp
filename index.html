@@ -39,7 +39,11 @@
     .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .tab.active { background: var(--accent); color: #052e16; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+    .login-card { max-width: 460px; margin: 28px auto; }
+    .role-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .role-btn { padding: 12px; text-align: center; background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .role-btn.active { border-color: var(--accent); background: rgba(34,197,94,.18); color: #86efac; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
     .box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
     .box .k { font-size: 12px; color: var(--muted); }
     .box .v { font-size: 18px; font-weight: 700; margin-top: 4px; }
@@ -54,103 +58,137 @@
 </head>
 <body>
   <div class="wrap">
-    <div class="topbar">
-      <div>
-        <div class="title">شركة سما — ERP</div>
-        <div class="status" id="syncStatus">جاهز للمزامنة السحابية...</div>
-      </div>
-      <div class="actions">
-        <button class="green" type="button" onclick="syncNow()">🔄 مزامنة الآن</button>
-        <button class="ghost" type="button" onclick="pullFromCloud(true)">⬇️ سحب من السحابة</button>
-      </div>
-    </div>
-
     <div id="alertBox" class="msg hide"></div>
 
-    <div class="tabs">
-      <button class="tab active" type="button" data-tab="warehouse" onclick="switchTab('warehouse')">المخزن</button>
-      <button class="tab" type="button" data-tab="pickups" onclick="switchTab('pickups')">المسحوبات اليومية</button>
-      <button class="tab" type="button" data-tab="sales" onclick="switchTab('sales')">المبيعات</button>
-      <button class="tab" type="button" data-tab="users" onclick="switchTab('users')">المناديب والحسابات</button>
-      <button class="tab" type="button" data-tab="inventory" onclick="switchTab('inventory')">الجرد والأرشيف</button>
+    <!-- شاشة الدخول -->
+    <section id="loginScreen" class="card login-card">
+      <h2 style="margin-top:0">تسجيل الدخول — شركة سما</h2>
+      <div class="status" style="margin-bottom:12px">اختر القسم أو الحساب للدخول</div>
+
+      <div class="role-grid">
+        <button type="button" class="role-btn active" data-role="manager" onclick="selectRole('manager')">👑 الإدارة</button>
+        <button type="button" class="role-btn" data-role="warehouse" onclick="selectRole('warehouse')">📦 أمين المخزن</button>
+        <button type="button" class="role-btn" data-role="farm" onclick="selectRole('farm')">🌾 المزرعة</button>
+        <button type="button" class="role-btn" data-role="delegate" onclick="selectRole('delegate')">🚚 المناديب</button>
+      </div>
+
+      <div class="row">
+        <select id="loginUserSelect" style="flex:1"></select>
+      </div>
+      <div class="row">
+        <input id="loginPin" type="password" placeholder="رمز الدخول (الافتراضي: 1234)" style="flex:1" />
+        <button class="green" type="button" onclick="loginNow()">دخول</button>
+      </div>
+    </section>
+
+    <!-- التطبيق بعد الدخول -->
+    <div id="appScreen" class="hide">
+      <div class="topbar">
+        <div>
+          <div class="title">شركة سما — <span id="currentUserLabel"></span></div>
+          <div class="status" id="syncStatus">جاهز للمزامنة السحابية...</div>
+        </div>
+        <div class="actions">
+          <button class="green" type="button" onclick="syncNow()">🔄 مزامنة الآن</button>
+          <button class="ghost" type="button" onclick="pullFromCloud(true)">⬇️ سحب من السحابة</button>
+          <button class="danger" type="button" onclick="logoutNow()">خروج</button>
+        </div>
+      </div>
+
+      <div class="tabs" id="tabsBar">
+        <button class="tab active" type="button" data-tab="warehouse" onclick="switchTab('warehouse')">المخزن</button>
+        <button class="tab" type="button" data-tab="farm" onclick="switchTab('farm')">المزرعة</button>
+        <button class="tab" type="button" data-tab="pickups" onclick="switchTab('pickups')">المسحوبات اليومية</button>
+        <button class="tab" type="button" data-tab="sales" onclick="switchTab('sales')">المبيعات</button>
+        <button class="tab" type="button" data-tab="users" onclick="switchTab('users')">المناديب والحسابات</button>
+        <button class="tab" type="button" data-tab="inventory" onclick="switchTab('inventory')">الجرد والأرشيف</button>
+      </div>
+
+      <!-- المخزن -->
+      <section id="tab-warehouse" class="card">
+        <h3>رصيد المخزن حسب المقاس</h3>
+        <div class="grid" id="stockGrid"></div>
+        <div id="stockControls" class="row" style="margin-top:14px">
+          <select id="stockSize"></select>
+          <input id="stockDelta" type="number" placeholder="الكمية (مثال 50 أو -10)" />
+          <button class="green" type="button" onclick="adjustStock()">تحديث الرصيد</button>
+        </div>
+      </section>
+
+      <!-- المزرعة -->
+      <section id="tab-farm" class="card hide">
+        <h3>إنتاج وكراتين المزرعة</h3>
+        <div class="row">
+          <select id="farmSize"></select>
+          <input id="farmQty" type="number" min="1" placeholder="عدد الكراتين الواردة" />
+          <button class="green" type="button" onclick="addFarmProduction()">ترحيل للمخزن</button>
+        </div>
+        <table>
+          <thead><tr><th>المقاس</th><th>الكمية</th><th>التاريخ</th></tr></thead>
+          <tbody id="farmTable"></tbody>
+        </table>
+      </section>
+
+      <!-- المسحوبات اليومية -->
+      <section id="tab-pickups" class="card hide">
+        <div class="row" style="justify-content:space-between">
+          <h3>مسحوبات المناديب اليومية (<span id="activeDateLabel"></span>)</h3>
+          <button id="resetDayBtn" class="warn" type="button" onclick="resetDelegatesForNewDay()">🔄 تصفير اليوم القديم (حفظ في الجرد)</button>
+        </div>
+        <div class="row">
+          <select id="pickupDelegate"></select>
+          <select id="pickupSize"></select>
+          <input id="pickupQty" type="number" min="1" placeholder="العدد" />
+          <button class="green" type="button" onclick="addPickup()">تسجيل سحب</button>
+        </div>
+        <table>
+          <thead><tr><th>المندوب</th><th>المقاس</th><th>الكمية</th><th>الوقت</th></tr></thead>
+          <tbody id="pickupsTable"></tbody>
+        </table>
+      </section>
+
+      <!-- المبيعات -->
+      <section id="tab-sales" class="card hide">
+        <h3>سجل المبيعات</h3>
+        <div class="row">
+          <select id="saleDelegate"></select>
+          <select id="saleSize"></select>
+          <input id="saleQty" type="number" min="1" placeholder="الكمية" />
+          <input id="saleTotal" type="number" min="0" placeholder="الإجمالي النقدي" />
+          <button class="green" type="button" onclick="addSale()">إضافة بيع</button>
+        </div>
+        <table>
+          <thead><tr><th>المندوب</th><th>المقاس</th><th>الكمية</th><th>الإجمالي</th><th>التاريخ</th></tr></thead>
+          <tbody id="salesTable"></tbody>
+        </table>
+      </section>
+
+      <!-- المناديب والحسابات -->
+      <section id="tab-users" class="card hide">
+        <h3>إدارة المناديب والموظفين</h3>
+        <div class="row">
+          <input id="newUserName" type="text" placeholder="اسم المندوب أو الموظف" />
+          <select id="newUserRole">
+            <option value="delegate">مندوب</option>
+            <option value="warehouse">أمين مخزن</option>
+            <option value="farm">مدير مزرعة</option>
+            <option value="manager">مدير</option>
+          </select>
+          <input id="newUserPin" type="text" placeholder="رمز الدخول (افتراضي 1234)" value="1234" style="width:170px" />
+          <button class="green" type="button" onclick="addUser()">إضافة حساب</button>
+        </div>
+        <table>
+          <thead><tr><th>الاسم</th><th>الدور</th><th>إجراء</th></tr></thead>
+          <tbody id="usersTable"></tbody>
+        </table>
+      </section>
+
+      <!-- الجرد والأرشيف -->
+      <section id="tab-inventory" class="card hide">
+        <h3>أرشيف الجرد اليومي</h3>
+        <div id="archiveList"></div>
+      </section>
     </div>
-
-    <!-- المخزن -->
-    <section id="tab-warehouse" class="card">
-      <h3>رصيد المخزن حسب المقاس</h3>
-      <div class="grid" id="stockGrid"></div>
-      <hr style="border-color:var(--border);margin:14px 0" />
-      <div class="row">
-        <select id="stockSize"></select>
-        <input id="stockDelta" type="number" placeholder="الكمية (مثال 50 أو -10)" />
-        <button class="green" type="button" onclick="adjustStock()">تحديث الرصيد</button>
-      </div>
-    </section>
-
-    <!-- المسحوبات اليومية -->
-    <section id="tab-pickups" class="card hide">
-      <div class="row" style="justify-content:space-between">
-        <h3>مسحوبات المناديب اليومية (<span id="activeDateLabel"></span>)</h3>
-        <button class="warn" type="button" onclick="resetDelegatesForNewDay()">🔄 تصفير اليوم القديم (حفظ في الجرد)</button>
-      </div>
-      <div class="row">
-        <select id="pickupDelegate"></select>
-        <select id="pickupSize"></select>
-        <input id="pickupQty" type="number" min="1" placeholder="العدد" />
-        <button class="green" type="button" onclick="addPickup()">تسجيل سحب</button>
-      </div>
-      <table>
-        <thead>
-          <tr><th>المندوب</th><th>المقاس</th><th>الكمية</th><th>الوقت</th></tr>
-        </thead>
-        <tbody id="pickupsTable"></tbody>
-      </table>
-    </section>
-
-    <!-- المبيعات -->
-    <section id="tab-sales" class="card hide">
-      <h3>سجل المبيعات</h3>
-      <div class="row">
-        <select id="saleDelegate"></select>
-        <select id="saleSize"></select>
-        <input id="saleQty" type="number" min="1" placeholder="الكمية" />
-        <input id="saleTotal" type="number" min="0" placeholder="الإجمالي النقدي" />
-        <button class="green" type="button" onclick="addSale()">إضافة بيع</button>
-      </div>
-      <table>
-        <thead>
-          <tr><th>المندوب</th><th>المقاس</th><th>الكمية</th><th>الإجمالي</th><th>التاريخ</th></tr>
-        </thead>
-        <tbody id="salesTable"></tbody>
-      </table>
-    </section>
-
-    <!-- المناديب والحسابات -->
-    <section id="tab-users" class="card hide">
-      <h3>إدارة المناديب والموظفين</h3>
-      <div class="row">
-        <input id="newUserName" type="text" placeholder="اسم المندوب أو الموظف" />
-        <select id="newUserRole">
-          <option value="delegate">مندوب</option>
-          <option value="warehouse">أمين مخزن</option>
-          <option value="farm">مدير مزرعة</option>
-          <option value="manager">مدير</option>
-        </select>
-        <button class="green" type="button" onclick="addUser()">إضافة حساب</button>
-      </div>
-      <table>
-        <thead>
-          <tr><th>الاسم</th><th>الدور</th><th>إجراء</th></tr>
-        </thead>
-        <tbody id="usersTable"></tbody>
-      </table>
-    </section>
-
-    <!-- الجرد والأرشيف -->
-    <section id="tab-inventory" class="card hide">
-      <h3>أرشيف الجرد اليومي وحذف المناديب</h3>
-      <div id="archiveList"></div>
-    </section>
   </div>
 
   <script>
@@ -158,9 +196,15 @@
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_1JhA7DpNBxSgfPsaVDZOSQ_BY7z6VHg";
     const SAMA_TABLE = "sama_state";
     const SAMA_ROW_ID = "sama_main_state";
-    const LOCAL_KEY = "sama_erp_local_state_v1";
+    const LOCAL_KEY = "sama_erp_local_state_v2";
 
     const SIZES = ["J", "XL", "L1", "L2", "M", "S", "VS", "D", "B"];
+    const ROLE_NAMES = {
+      manager: "الإدارة",
+      warehouse: "أمين المخزن",
+      farm: "المزرعة",
+      delegate: "مندوب"
+    };
 
     const CloudAdapter = {
       headers(extra = {}) {
@@ -171,7 +215,7 @@
         };
       },
       async pull() {
-        const url = `${SUPABASE_URL}/rest/v1/${SAMA_TABLE}?id=eq.${encodeURIComponent(SAMA_ROW_ID)}&select=id,data,updated_at`;
+        const url = `${SUPABASE_URL}/rest/v1/${SAMA_TABLE}?id=eq.${encodeURIComponent(SAMA_ROW_ID)}&select=id,data`;
         const res = await fetch(url, { method: "GET", headers: this.headers() });
         if (!res.ok) {
           const txt = await res.text();
@@ -181,29 +225,24 @@
         return rows.length && rows[0].data ? rows[0].data : null;
       },
       async push(appState) {
-        const now = new Date().toISOString();
         const patchUrl = `${SUPABASE_URL}/rest/v1/${SAMA_TABLE}?id=eq.${encodeURIComponent(SAMA_ROW_ID)}`;
-
         const patchRes = await fetch(patchUrl, {
           method: "PATCH",
           headers: this.headers({ "Prefer": "return=representation" }),
-          body: JSON.stringify({ data: appState, updated_at: now })
+          body: JSON.stringify({ data: appState })
         });
-
         if (!patchRes.ok) {
           const txt = await patchRes.text();
           throw new Error(`فشل التحديث (${patchRes.status}): ${txt}`);
         }
-
         const updated = await patchRes.json();
         if (Array.isArray(updated) && updated.length > 0) return updated[0];
 
         const postRes = await fetch(`${SUPABASE_URL}/rest/v1/${SAMA_TABLE}`, {
           method: "POST",
           headers: this.headers({ "Prefer": "return=representation" }),
-          body: JSON.stringify({ id: SAMA_ROW_ID, data: appState, updated_at: now })
+          body: JSON.stringify({ id: SAMA_ROW_ID, data: appState })
         });
-
         if (!postRes.ok) {
           const txt = await postRes.text();
           throw new Error(`فشل الإنشاء (${postRes.status}): ${txt}`);
@@ -219,9 +258,12 @@
         activeDate: new Date().toISOString().slice(0, 10),
         stock,
         users: [
-          { id: "mgr_1", name: "المدير العام", role: "manager" },
-          { id: "del_1", name: "مندوب 1", role: "delegate" }
+          { id: "mgr_1", name: "المدير العام", role: "manager", pin: "1234" },
+          { id: "wh_1", name: "أمين المخزن", role: "warehouse", pin: "1234" },
+          { id: "farm_1", name: "مدير المزرعة", role: "farm", pin: "1234" },
+          { id: "del_1", name: "مندوب 1", role: "delegate", pin: "1234" }
         ],
+        farmLog: [],
         dailyPickups: [],
         salesLog: [],
         inventoryArchive: []
@@ -229,13 +271,14 @@
     }
 
     let state = loadLocal();
+    let selectedLoginRole = "manager";
+    let currentUser = null;
 
     function loadLocal() {
       try {
         const raw = localStorage.getItem(LOCAL_KEY);
         if (!raw) return createDefaultState();
-        const parsed = JSON.parse(raw);
-        return { ...createDefaultState(), ...parsed };
+        return { ...createDefaultState(), ...JSON.parse(raw) };
       } catch {
         return createDefaultState();
       }
@@ -252,7 +295,60 @@
     }
 
     function setStatus(text) {
-      document.getElementById("syncStatus").textContent = text;
+      const el = document.getElementById("syncStatus");
+      if (el) el.textContent = text;
+    }
+
+    function selectRole(role) {
+      selectedLoginRole = role;
+      document.querySelectorAll(".role-btn").forEach(b => b.classList.toggle("active", b.dataset.role === role));
+      const users = state.users.filter(u => u.role === role);
+      const sel = document.getElementById("loginUserSelect");
+      sel.innerHTML = users.length
+        ? users.map(u => `<option value="${u.id}">${u.name}</option>`).join("")
+        : `<option value="">لا يوجد حسابات لهذا القسم</option>`;
+    }
+
+    function loginNow() {
+      const userId = document.getElementById("loginUserSelect").value;
+      const pin = (document.getElementById("loginPin").value || "1234").trim();
+      const user = state.users.find(u => u.id === userId);
+      if (!user) return showAlert("اختر حساباً صحيحاً أولاً.", "err");
+      if ((user.pin || "1234") !== pin) return showAlert("رمز الدخول غير صحيح.", "err");
+
+      currentUser = user;
+      document.getElementById("loginScreen").classList.add("hide");
+      document.getElementById("appScreen").classList.remove("hide");
+      document.getElementById("currentUserLabel").textContent = `${user.name} (${ROLE_NAMES[user.role] || user.role})`;
+      applyPermissions();
+      renderAll();
+    }
+
+    function logoutNow() {
+      currentUser = null;
+      document.getElementById("appScreen").classList.add("hide");
+      document.getElementById("loginScreen").classList.remove("hide");
+      selectRole(selectedLoginRole);
+    }
+
+    function applyPermissions() {
+      const role = currentUser?.role;
+      const allowedTabs = {
+        manager: ["warehouse", "farm", "pickups", "sales", "users", "inventory"],
+        warehouse: ["warehouse", "pickups", "inventory"],
+        farm: ["farm", "warehouse"],
+        delegate: ["pickups", "sales"]
+      }[role] || ["warehouse"];
+
+      document.querySelectorAll("#tabsBar .tab").forEach(btn => {
+        btn.classList.toggle("hide", !allowedTabs.includes(btn.dataset.tab));
+      });
+
+      document.getElementById("stockControls").classList.toggle("hide", !["manager", "warehouse"].includes(role));
+      document.getElementById("resetDayBtn").classList.toggle("hide", role !== "manager");
+
+      const firstTab = allowedTabs[0];
+      switchTab(firstTab);
     }
 
     async function saveAndSync() {
@@ -280,12 +376,10 @@
         if (remote && typeof remote === "object") {
           state = { ...createDefaultState(), ...remote };
           saveLocal();
+          selectRole(selectedLoginRole);
           renderAll();
           setStatus("تم السحب: " + new Date().toLocaleTimeString("ar-EG"));
           if (showMsg) showAlert("تم سحب أحدث البيانات من السحابة ✅", "ok");
-        } else {
-          setStatus("لا توجد بيانات بعد في السحابة");
-          if (showMsg) showAlert("الصف موجود لكنه فارغ، اضغط مزامنة الآن لرفع بياناتك.", "ok");
         }
       } catch (err) {
         setStatus("فشل السحب السحابي");
@@ -294,7 +388,7 @@
     }
 
     function switchTab(tabName) {
-      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.querySelectorAll("#tabsBar .tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
       document.querySelectorAll("section[id^='tab-']").forEach(s => s.classList.add("hide"));
       document.getElementById(`tab-${tabName}`).classList.remove("hide");
     }
@@ -305,6 +399,16 @@
       if (!delta) return;
       state.stock[size] = (state.stock[size] || 0) + delta;
       document.getElementById("stockDelta").value = "";
+      saveAndSync();
+    }
+
+    function addFarmProduction() {
+      const size = document.getElementById("farmSize").value;
+      const qty = Number(document.getElementById("farmQty").value || 0);
+      if (qty <= 0) return;
+      state.farmLog.push({ id: "fm_" + Date.now(), size, qty, date: new Date().toISOString().slice(0, 10) });
+      state.stock[size] = (state.stock[size] || 0) + qty;
+      document.getElementById("farmQty").value = "";
       saveAndSync();
     }
 
@@ -351,75 +455,62 @@
     function addUser() {
       const name = document.getElementById("newUserName").value.trim();
       const role = document.getElementById("newUserRole").value;
+      const pin = (document.getElementById("newUserPin").value || "1234").trim();
       if (!name) return;
-      state.users.push({ id: "u_" + Date.now(), name, role });
+      state.users.push({ id: "u_" + Date.now(), name, role, pin });
       document.getElementById("newUserName").value = "";
       saveAndSync();
     }
 
-    // تصفير مسحوبات المناديب لليوم القديم مع حفظها في الجرد
     async function resetDelegatesForNewDay() {
       if (!confirm("هل تريد تصفير مسحوبات المناديب لبدء يوم جديد؟ سيتم حفظ كل المسحوب القديم في الجرد.")) return;
-
       const todayStr = new Date().toISOString().slice(0, 10);
       if (!Array.isArray(state.inventoryArchive)) state.inventoryArchive = [];
-
-      if (Array.isArray(state.dailyPickups) && state.dailyPickups.length > 0) {
+      if (state.dailyPickups.length > 0) {
         state.inventoryArchive.push({
           id: "arch_" + Date.now(),
           date: state.activeDate || todayStr,
           reason: "تصفير يومي",
-          archivedAt: new Date().toISOString(),
           pickups: JSON.parse(JSON.stringify(state.dailyPickups))
         });
       }
-
       state.dailyPickups = [];
       state.activeDate = todayStr;
       await saveAndSync();
     }
 
-    // حذف مندوب مع الاحتفاظ بمسحوباته ومبيعاته القديمة في الجرد
     async function deleteDelegateKeepHistory(delegateId) {
       if (!confirm("هل تريد حذف هذا المندوب؟ ستبقى مسحوباته ومبيعاته القديمة محفوظة في الجرد.")) return;
-
       if (!Array.isArray(state.inventoryArchive)) state.inventoryArchive = [];
-
-      const delegatePickups = (state.dailyPickups || []).filter(p => p.delegateId === delegateId);
+      const delegatePickups = state.dailyPickups.filter(p => p.delegateId === delegateId);
       if (delegatePickups.length > 0) {
         const user = state.users.find(u => u.id === delegateId);
         state.inventoryArchive.push({
           id: "del_" + Date.now(),
           date: new Date().toISOString().slice(0, 10),
           reason: `حذف مندوب (${user ? user.name : delegateId})`,
-          archivedAt: new Date().toISOString(),
           pickups: JSON.parse(JSON.stringify(delegatePickups))
         });
       }
-
-      state.users = (state.users || []).filter(u => u.id !== delegateId);
-      state.dailyPickups = (state.dailyPickups || []).filter(p => p.delegateId !== delegateId);
+      state.users = state.users.filter(u => u.id !== delegateId);
+      state.dailyPickups = state.dailyPickups.filter(p => p.delegateId !== delegateId);
       await saveAndSync();
     }
 
     function renderAll() {
       document.getElementById("activeDateLabel").textContent = state.activeDate || "";
-
-      // رصيد المخزن
       document.getElementById("stockGrid").innerHTML = SIZES.map(s => `
         <div class="box"><div class="k">مقاس ${s}</div><div class="v">${state.stock[s] ?? 0}</div></div>
       `).join("");
 
-      // قوائم المقاسات
       const sizeOpts = SIZES.map(s => `<option value="${s}">${s}</option>`).join("");
-      ["stockSize", "pickupSize", "saleSize"].forEach(id => {
+      ["stockSize", "farmSize", "pickupSize", "saleSize"].forEach(id => {
         const el = document.getElementById(id);
         const prev = el.value;
         el.innerHTML = sizeOpts;
         if (prev) el.value = prev;
       });
 
-      // قوائم المناديب
       const delegates = state.users.filter(u => u.role === "delegate");
       const delOpts = delegates.map(u => `<option value="${u.id}">${u.name}</option>`).join("");
       ["pickupDelegate", "saleDelegate"].forEach(id => {
@@ -429,30 +520,26 @@
         if (prev) el.value = prev;
       });
 
-      // جدول المسحوبات
+      document.getElementById("farmTable").innerHTML = (state.farmLog || []).map(f => `
+        <tr><td>${f.size}</td><td>${f.qty}</td><td>${f.date}</td></tr>
+      `).join("");
+
       document.getElementById("pickupsTable").innerHTML = (state.dailyPickups || []).map(p => `
         <tr><td>${p.delegateName}</td><td>${p.size}</td><td>${p.qty}</td><td>${p.time || ""}</td></tr>
       `).join("");
 
-      // جدول المبيعات
       document.getElementById("salesTable").innerHTML = (state.salesLog || []).map(s => `
         <tr><td>${s.delegateName}</td><td>${s.size}</td><td>${s.qty}</td><td>${s.total}</td><td>${s.date || ""}</td></tr>
       `).join("");
 
-      // جدول الحسابات
       document.getElementById("usersTable").innerHTML = (state.users || []).map(u => `
         <tr>
           <td>${u.name}</td>
-          <td>${u.role}</td>
-          <td>
-            ${u.role === "delegate"
-              ? `<button class="danger" type="button" onclick="deleteDelegateKeepHistory('${u.id}')">🗑️ حذف</button>`
-              : "—"}
-          </td>
+          <td>${ROLE_NAMES[u.role] || u.role}</td>
+          <td>${u.role === "delegate" ? `<button class="danger" type="button" onclick="deleteDelegateKeepHistory('${u.id}')">🗑️ حذف</button>` : "—"}</td>
         </tr>
       `).join("");
 
-      // أرشيف الجرد
       document.getElementById("archiveList").innerHTML = (state.inventoryArchive || []).length
         ? state.inventoryArchive.slice().reverse().map(a => `
             <div class="box" style="margin-bottom:8px">
@@ -465,6 +552,7 @@
         : `<div class="status">لا يوجد أرشيف جرد محفوظ حتى الآن.</div>`;
     }
 
+    selectRole("manager");
     renderAll();
     pullFromCloud(false);
   </script>
