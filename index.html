@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام شركة سما ERP — إدارة البيض والمستودع والمزرعة</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f4c81;
+      --primary-2: #1d6fa5;
+      --accent: #0d9488;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --success: #16a34a;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .live-clock {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 20px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .container { max-width: 1280px; margin: 20px auto; padding: 0 16px 48px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .card h2, .card h3 { margin: 0 0 12px; font-size: 17px; }
+    .grid { display: grid; gap: 12px; }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .sizes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px;
+    }
+    .size-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .size-code { font-weight: 700; color: var(--primary); font-size: 13px; }
+    .size-total { font-size: 20px; font-weight: 800; margin-top: 2px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-ghost { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: center; }
+    th { background: var(--surface-2); font-weight: 700; }
+    .table-wrap { overflow-x: auto; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pill-ok { background: #dcfce7; color: #166534; }
+    .pill-warn { background: #fef3c7; color: #92400e; }
+    .pill-off { background: #fee2e2; color: #991b1b; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      z-index: 99;
+      font-size: 13px;
+      box-shadow: var(--shadow);
+    }
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.45);
+      display: flex;
+      justify-content: flex-start;
+      z-index: 60;
+    }
+    .drawer {
+      width: min(640px, 95vw);
+      height: 100%;
+      background: #fff;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .login-box { max-width: 420px; margin: 48px auto; }
+    .error-banner {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 14px;
+      border-radius: 10px;
+      margin: 16px;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    const SIZES = ["J", "XL", "L1", "L2", "M", "S", "VS", "D", "B"];
+    const SIZE_LABELS = {
+      J: "جامبو (J)",
+      XL: "إكس لارج (XL)",
+      L1: "لارج 1 (L1)",
+      L2: "لارج 2 (L2)",
+      M: "ميديم (M)",
+      S: "سمول (S)",
+      VS: "بروكين (VS)",
+      D: "درتي (D)",
+      B: "كسر/أخرى (B)"
+    };
+    const STORAGE_KEY = "sama_erp_v1_state";
+    const RATE_LIMIT_KEY = "sama_erp_login_attempts";
+    const REP_IDLE_MS = 5 * 60 * 1000;
+
+    function emptySizes() {
+      const o = {};
+      SIZES.forEach(s => { o[s] = 0; });
+      return o;
+    }
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function nowTimeStr() {
+      return new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    function clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function defaultState() {
+      const baseSuppliers = [
+        { id: "sup_sama", name: "شركة سما", active: true, stock: emptySizes() },
+        { id: "sup_ahlam", name: "شركة أحلام", active: true, stock: emptySizes() },
+        { id: "sup_safa", name: "شركة صفا", active: true, stock: emptySizes() }
+      ];
+      return {
+        companyName: "شركة سما",
+        roleLabels: {
+          warehouse: "أمين المستودع",
+          farm: "مدير المزرعة"
+        },
+        users: [
+          { id: "u_admin", name: "المدير العام", username: "admin", password: "123", role: "admin", active: true },
+          { id: "u_wh", name: "أمين المستودع", username: "warehouse", password: "123", role: "warehouse", active: true },
+          { id: "u_farm", name: "مدير المزرعة", username: "farm", password: "123", role: "farm", active: true },
+          { id: "u_rep1", name: "مندوب 1", username: "rep1", password: "123", role: "rep", active: true, debt: 0, picked: emptySizes(), notes: "", history: [] }
+        ],
+        suppliers: baseSuppliers,
+        prices: { J: 22, XL: 20, L1: 18, L2: 17, M: 16, S: 14, VS: 12, D: 11, B: 9 },
+        warehouseSnapshots: {},
+        farmStock: emptySizes(),
+        farmSnapshots: {},
+        farmOrders: [],
+        salesLog: [],
+        auditLog: []
+      };
+    }
+
+    const CloudAdapter = {
+      load() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const base = defaultState();
+          return {
+            ...base,
+            ...parsed,
+            roleLabels: { ...base.roleLabels, ...(parsed.roleLabels || {}) },
+            prices: { ...base.prices, ...(parsed.prices || {}) },
+            farmStock: { ...base.farmStock, ...(parsed.farmStock || {}) }
+          };
+        } catch (e) {
+          return defaultState();
+        }
+      },
+      save(state) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          console.error("Storage save error", e);
+        }
+      }
+    };
+
+    let state = CloudAdapter.load();
+    let session = { userId: null, lastActivity: Date.now() };
+    let ui = {
+      tab: "warehouse",
+      selectedDate: todayISO(),
+      selectedFarmDate: todayISO(),
+      drawerRepId: null,
+      toast: null
+    };
+
+    function showToast(msg) {
+      ui.toast = msg;
+      render();
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { ui.toast = null; render(); }, 3200);
+    }
+
+    function currentUser() {
+      return state.users.find(u => u.id === session.userId && u.active) || null;
+    }
+
+    function addAudit(action, details) {
+      const actor = currentUser();
+      state.auditLog.unshift({
+        id: "aud_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        at: new Date().toLocaleString("ar-SA"),
+        actor: actor ? `${actor.name} (${actor.role})` : "النظام",
+        action,
+        details
+      });
+      if (state.auditLog.length > 200) state.auditLog.length = 200;
+    }
+
+    function persist() {
+      CloudAdapter.save(state);
+    }
+
+    function aggregateWarehouse() {
+      const totals = emptySizes();
+      state.suppliers.forEach(s => {
+        if (s.active === false) return;
+        SIZES.forEach(sz => {
+          totals[sz] += Number(s.stock?.[sz] || 0);
+        });
+      });
+      return totals;
+    }
+
+    function repDebt(rep) {
+      let total = 0;
+      SIZES.forEach(sz => {
+        total += Number(rep.picked?.[sz] || 0) * Number(state.prices[sz] || 0);
+      });
+      return total + Number(rep.debt || 0);
+    }
+
+    function checkRateLimit() {
+      try {
+        const rec = JSON.parse(sessionStorage.getItem(RATE_LIMIT_KEY) || '{"count":0,"until":0}');
+        if (Date.now() < rec.until) {
+          return Math.ceil((rec.until - Date.now()) / 1000);
+        }
+        return 0;
+      } catch {
+        return 0;
+      }
+    }
+
+    function recordFailedLogin() {
+      try {
+        const rec = JSON.parse(sessionStorage.getItem(RATE_LIMIT_KEY) || '{"count":0,"until":0}');
+        const count = (rec.count || 0) + 1;
+        const until = count >= 5 ? Date.now() + 60 * 1000 : 0;
+        sessionStorage.setItem(RATE_LIMIT_KEY, JSON.stringify({ count, until }));
+      } catch {}
+    }
+
+    function resetLoginRateLimit() {
+      try { sessionStorage.removeItem(RATE_LIMIT_KEY); } catch {}
+    }
+
+    function allowedTabsForRole(role) {
+      if (role === "admin") return ["warehouse", "sales", "reps", "farm", "prices", "accounts", "audit"];
+      if (role === "warehouse") return ["warehouse", "sales", "reps"];
+      if (role === "farm") return ["farm"];
+      return ["prices", "my_ledger"];
+    }
+
+    function tabLabel(tab) {
+      const map = {
+        warehouse: "المستودع",
+        sales: "مبيعات",
+        reps: "المناديب",
+        farm: "المزرعة",
+        prices: "أسعار اليوم",
+        my_ledger: "كشفي ومسحوباتي",
+        accounts: "الحسابات والتسليم",
+        audit: "سجل التدقيق"
+      };
+      return map[tab] || tab;
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const waitSec = checkRateLimit();
+      if (waitSec > 0) {
+        showToast(`تم تجاوز محاولات الدخول. انتظر ${waitSec} ثانية.`);
+        return;
+      }
+      const fd = new FormData(e.target);
+      const username = String(fd.get("username") || "").trim();
+      const password = String(fd.get("password") || "");
+      const user = state.users.find(u => u.username === username && u.password === password);
+      if (!user) {
+        recordFailedLogin();
+        showToast("اسم المستخدم أو كلمة المرور غير صحيحة.");
+        return;
+      }
+      if (!user.active) {
+        showToast("هذا الحساب معطّل. راجع الإدارة.");
+        return;
+      }
+      resetLoginRateLimit();
+      session.userId = user.id;
+      session.lastActivity = Date.now();
+      const tabs = allowedTabsForRole(user.role);
+      ui.tab = tabs[0];
+      addAudit("تسجيل دخول", `دخول ${user.name} (${user.role})`);
+      persist();
+      render();
+    }
+
+    function logout(reason = "خروج") {
+      const u = currentUser();
+      if (u) addAudit("تسجيل خروج", `${u.name} — ${reason}`);
+      persist();
+      session.userId = null;
+      ui.drawerRepId = null;
+      render();
+    }
+
+    setInterval(() => {
+      const u = currentUser();
+      if (!u) return;
+      if (u.role === "rep" && Date.now() - session.lastActivity > REP_IDLE_MS) {
+        logout("قفل تلقائي بعد الخمول");
+      }
+      const clockEl = document.getElementById("liveClock");
+      if (clockEl) clockEl.textContent = `${todayISO()} | ${nowTimeStr()}`;
+    }, 1000);
+
+    ["click", "keydown", "touchstart"].forEach(ev => {
+      window.addEventListener(ev, () => {
+        if (session.userId) session.lastActivity = Date.now();
+      }, { passive: true });
+    });
+
+    function addSupplier(e) {
+      e.preventDefault();
+      const u = currentUser();
+      if (!u || !["admin", "warehouse"].includes(u.role)) return;
+      const name = String(new FormData(e.target).get("name") || "").trim();
+      if (!name) return;
+      state.suppliers.push({ id: "sup_" + Date.now(), name, active: true, stock: emptySizes() });
+      addAudit("إضافة شركة", name);
+      persist();
+      showToast(`تمت إضافة ${name}`);
+      render();
+    }
+
+    function deleteSupplier(supId) {
+      const u = currentUser();
+      if (!u || !["admin", "warehouse"].includes(u.role)) return;
+      const sup = state.suppliers.find(s => s.id === supId);
+      if (!sup) return;
+      const hasStock = SIZES.some(sz => Number(sup.stock?.[sz] || 0) !== 0);
+      if (hasStock && !confirm(`الشركة «${sup.name}» لديها رصيد مخزون حالي. هل أنت متأكد من حذفها نهائياً؟`)) return;
+      state.suppliers = state.suppliers.filter(s => s.id !== supId);
+      addAudit("حذف شركة", sup.name);
+      persist();
+      showToast(`تم حذف ${sup.name}`);
+      render();
+    }
+
+    function captureWarehouseSnapshot() {
+      const dateKey = ui.selectedDate || todayISO();
+      state.warehouseSnapshots[dateKey] = {
+        capturedAt: new Date().toLocaleString("ar-SA"),
+        totals: aggregateWarehouse(),
+        suppliers: clone(state.suppliers)
+      };
+      addAudit("حفظ لقطة مستودع", `تاريخ ${dateKey}`);
+      persist();
+      showToast(`تم حفظ لقطة المستودع لتاريخ ${dateKey}`);
+      render();
+    }
+
+    function handleStockOp(e) {
+      e.preventDefault();
+      const u = currentUser();
+      if (!u || !["admin", "warehouse"].includes(u.role)) return;
+      const fd = new FormData(e.target);
+      const mode = String(fd.get("mode"));
+      const supId = String(fd.get("supplierId"));
+      const size = String(fd.get("size"));
+      const qty = Math.max(0, Number(fd.get("qty") || 0));
+      const repId = String(fd.get("repId") || "");
+      const note = String(fd.get("note") || "").trim();
+      const sup = state.suppliers.find(s => s.id === supId);
+      if (!sup || qty <= 0) return;
+
+      if (mode === "add") {
+        sup.stock[size] = Number(sup.stock[size] || 0) + qty;
+        addAudit("إضافة وارد للمستودع", `${sup.name} — ${size}: +${qty} ${note ? "(" + note + ")" : ""}`);
+      } else if (mode === "pickup") {
+        const rep = state.users.find(x => x.id === repId && x.role === "rep");
+        if (!rep) { showToast("اختر مندوباً صحيحاً"); return; }
+        if (Number(sup.stock[size] || 0) < qty) { showToast("الرصيد في الشركة المختارة غير كافٍ"); return; }
+        sup.stock[size] = Number(sup.stock[size] || 0) - qty;
+        rep.picked[size] = Number(rep.picked[size] || 0) + qty;
+        rep.notes = note || rep.notes;
+        rep.history = rep.history || [];
+        rep.history.unshift({ at: new Date().toLocaleString("ar-SA"), size, qty, from: sup.name, note });
+        addAudit("سحب للمندوب", `${rep.name} سحب ${qty} من ${size} (${sup.name})`);
+      }
+      persist();
+      showToast("تم تنفيذ العملية وتحديث الرصيد");
+      render();
+    }
+
+    function handleCashSale(e) {
+      e.preventDefault();
+      const u = currentUser();
+      if (!u || u.role !== "admin") return;
+      const fd = new FormData(e.target);
+      const supId = String(fd.get("supplierId"));
+      const size = String(fd.get("size"));
+      const qty = Math.max(1, Number(fd.get("qty") || 0));
+      const customer = String(fd.get("customer") || "عميل نقدي").trim();
+      const sup = state.suppliers.find(s => s.id === supId);
+      if (!sup || Number(sup.stock[size] || 0) < qty) { showToast("الرصيد غير كافٍ للبيع النقدي"); return; }
+      sup.stock[size] = Number(sup.stock[size] || 0) - qty;
+      const price = Number(state.prices[size] || 0);
+      const total = qty * price;
+      const receipt = {
+        id: "RCP-" + Date.now().toString().slice(-6),
+        at: new Date().toLocaleString("ar-SA"),
+        customer, supplier: sup.name, size, qty, price, total
+      };
+      state.salesLog.unshift(receipt);
+      addAudit("بيع نقدي داخلي", `${receipt.id} — ${customer} (${qty} × ${size} = ${total})`);
+      persist();
+      showToast(`تم إصدار الإيصال ${receipt.id}`);
+      render();
+    }
+
+    function addRep(e) {
+      e.preventDefault();
+      const u = currentUser();
+      if (!u || !["admin", "warehouse"].includes(u.role)) return;
+      const fd = new FormData(e.target);
+      const name = String(fd.get("name") || "").trim();
+      const username = String(fd.get("username") || "").trim();
+      const password = String(fd.get("password") || "").trim();
+      if (!name || !username || !password) return;
+      if (state.users.some(x => x.username === username)) { showToast("اسم المستخدم مستخدم مسبقاً"); return; }
+      state.users.push({
+        id: "u_rep_" + Date.now(), name, username, password,
+        role: "rep", active: true, debt: 0, picked: emptySizes(), notes: "", history: []
+      });
+      addAudit("إضافة مندوب", `${name} (@${username})`);
+      persist();
+      showToast(`تمت إضافة المندوب ${name}`);
+      render();
+    }
+
+    function deleteRep(repId) {
+      const u = currentUser();
+      if (!u || !["admin", "warehouse"].includes(u.role)) return;
+      const rep = state.users.find(x => x.id === repId && x.role === "rep");
+      if (!rep) return;
+      const debt = repDebt(rep);
+      if (debt > 0 && !confirm(`المندوب «${rep.name}» عليه ذمة ${debt}. هل تريد حذفه نهائياً؟`)) return;
+      state.users = state.users.filter(x => x.id !== repId);
+      if (ui.drawerRepId === repId) ui.drawerRepId = null;
+      addAudit("حذف مندوب", `${rep.name} (@${rep.username})`);
+      persist();
+      showToast(`تم حذف المندوب ${rep.name}`);
+      render();
+    }
+
+    function resetRepDaily(repId) {
+      const rep = state.users.find(x => x.id === repId);
+      if (!rep) return;
+      rep.picked = emptySizes();
+      rep.notes = "";
+      addAudit("تصفير يومي للمندوب", rep.name);
+      persist();
+      showToast(`تم تصفير مسحوبات اليوم للمندوب ${rep.name} دون المساس بالمستودع`);
+      render();
+    }
+
+    function handleRoleHandover(e) {
+      e.preventDefault();
+      const u = currentUser();
+      if (!u || u.role !== "admin") return;
+      const fd = new FormData(e.target);
+      const role = String(fd.get("role"));
+      const customTitle = String(fd.get("roleTitle") || "").trim();
+      const newName = String(fd.get("newName") || "").trim();
+      const newUsername = String(fd.get("newUsername") || "").trim();
+      const newPassword = String(fd.get("newPassword") || "").trim();
+      if (!newName || !newUsername || !newPassword) { showToast("أكمل الاسم واليوزر والباسورد"); return; }
+      if (customTitle) state.roleLabels[role] = customTitle;
+      state.users.forEach(usr => { if (usr.role === role) usr.active = false; });
+      const existing = state.users.find(usr => usr.username === newUsername);
+      if (existing) {
+        existing.name = newName; existing.password = newPassword; existing.role = role; existing.active = true;
+      } else {
+        state.users.push({ id: `u_${role}_${Date.now()}`, name: newName, username: newUsername, password: newPassword, role, active: true });
+      }
+      addAudit("تسليم منصب وتغيير الاسم", `${state.roleLabels[role]} -> ${newName} (@${newUsername})`);
+      persist();
+      showToast(`تم تسليم منصب ${state.roleLabels[role]} إلى ${newName}`);
+      render();
+    }
+
+    function updateUserCredentials(userId, name, username, password, active) {
+      const usr = state.users.find(x => x.id === userId);
+      if (!usr) return;
+      if (name) usr.name = name;
+      if (username) usr.username = username;
+      if (password) usr.password = password;
+      usr.active = active;
+      addAudit("تحديث حساب", `${usr.name} (@${usr.username}) — نشط: ${active}`);
+      persist();
+      showToast("تم تحديث بيانات الحساب");
+      render();
+    }
+
+    function saveFarmStock(e) {
+      e.preventDefault();
+      const u = currentUser();
+      if (!u || !["admin", "farm"].includes(u.role)) return;
+      const fd = new FormData(e.target);
+      SIZES.forEach(sz => { state.farmStock[sz] = Math.max(0, Number(fd.get("farm_" + sz) || 0)); });
+      const dateKey = ui.selectedFarmDate || todayISO();
+      state.farmSnapshots[dateKey] = { capturedAt: new Date().toLocaleString("ar-SA"), stock: clone(state.farmStock) };
+      addAudit("جرد المزرعة", `تاريخ ${dateKey}`);
+      persist();
+      showToast(`تم حفظ جرد المزرعة لتاريخ ${dateKey}`);
+      render();
+    }
+
+    function addFarmOrderBatch(e) {
+      e.preventDefault();
+      const u = currentUser();
+      if (!u || !["admin", "farm"].includes(u.role)) return;
+      const fd = new FormData(e.target);
+      const companyName = String(fd.get("companyName") || "").trim();
+      const deliveryDate = String(fd.get("deliveryDate") || todayISO());
+      const note = String(fd.get("note") || "").trim();
+      if (!companyName) return;
+      let addedCount = 0;
+      SIZES.forEach(sz => {
+        const qty = Math.max(0, Number(fd.get("ord_" + sz) || 0));
+        if (qty > 0) {
+          state.farmOrders.unshift({
+            id: "ORD-" + Date.now().toString().slice(-5) + "-" + sz,
+            createdAt: new Date().toLocaleString("ar-SA"),
+            companyName, size: sz, qty, deliveryDate, note, status: "قيد الانتظار"
+          });
+          addedCount++;
+        }
+      });
+      if (!addedCount) { showToast("أدخل كمية واحدة على الأقل في أحد الأحجام"); return; }
+      addAudit("طلب شركة من المزرعة (مجمع)", `${companyName} — ${addedCount} مقاسات`);
+      persist();
+      showToast("تم تسجيل طلب الشركة بكافة الأحجام ورفعه للإدارة");
+      render();
+    }
+
+    function approveAndTransferOrder(orderId) {
+      const u = currentUser();
+      if (!u || u.role !== "admin") return;
+      const ord = state.farmOrders.find(o => o.id === orderId);
+      if (!ord) return;
+      let sup = state.suppliers.find(s => s.name === ord.companyName);
+      if (!sup) {
+        sup = { id: "sup_" + Date.now(), name: ord.companyName, active: true, stock: emptySizes() };
+        state.suppliers.push(sup);
+      }
+      sup.stock[ord.size] = Number(sup.stock[ord.size] || 0) + Number(ord.qty || 0);
+      ord.status = "مُسلّم للمستودع";
+      addAudit("اعتماد وترحيل طلب مزرعة", `${ord.id} -> ${sup.name} (+${ord.qty} ${ord.size})`);
+      persist();
+    }
+
+    function approveAndTransferBatch(idsCsv) {
+      const u = currentUser();
+      if (!u || u.role !== "admin") return;
+      String(idsCsv || "").split(",").filter(Boolean).forEach(id => approveAndTransferOrder(id));
+      showToast("تم اعتماد وترحيل الطلب إلى المستودع");
+      render();
+    }
+
+    function savePrices(e) {
+      e.preventDefault();
+      const u = currentUser();
+      if (!u || u.role !== "admin") return;
+      const fd = new FormData(e.target);
+      SIZES.forEach(sz => { state.prices[sz] = Math.max(0, Number(fd.get("p_" + sz) || 0)); });
+      addAudit("تحديث أسعار اليوم", "تم تحديث قائمة الأسعار");
+      persist();
+      showToast("تم حفظ أسعار اليوم");
+      render();
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `sama-erp-backup-${todayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJSON(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          state = { ...defaultState(), ...parsed };
+          persist();
+          addAudit("استيراد نسخة احتياطية", file.name);
+          showToast("تم استيراد البيانات بنجاح");
+          render();
+        } catch { showToast("ملف JSON غير صالح"); }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderWarehouseView(u) {
+      const dateKey = ui.selectedDate || todayISO();
+      const snap = state.warehouseSnapshots[dateKey];
+      const displayTotals = snap ? snap.totals : aggregateWarehouse();
+      const displaySuppliers = snap ? snap.suppliers : state.suppliers;
+      const canManage = ["admin", "warehouse"].includes(u.role);
+
+      return `
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
+            <div>
+              <h2>المستودع — ${state.companyName}</h2>
+              <div style="font-size:13px;color:var(--muted);">
+                ${snap ? `عرض لقطة محفوظة بتاريخ <strong>${dateKey}</strong> (${snap.capturedAt})` : `عرض الرصيد الحي الحالي (لا توجد لقطة محفوظة لتاريخ ${dateKey})`}
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <input type="date" value="${dateKey}" onchange="ui.selectedDate=this.value;render();" style="width:auto;" aria-label="التاريخ" />
+              <button class="btn-primary" onclick="captureWarehouseSnapshot()">اللقطة</button>
+              ${snap ? `<button class="btn-ghost" onclick="delete state.warehouseSnapshots['${dateKey}'];persist();render();">حذف اللقطة</button>` : ""}
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>الإجمالي المجمّع لكل مقاس</h3>
+          <div class="sizes-grid">
+            ${SIZES.map(sz => `<div class="size-box"><div class="size-code">${SIZE_LABELS[sz]}</div><div class="size-total">${displayTotals[sz] || 0}</div></div>`).join("")}
+          </div>
+        </div>
+        <div class="card">
+          <h3>مصفوفة الشركات</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>الشركة</th>${SIZES.map(sz => `<th>${sz}</th>`).join("")}${canManage && !snap ? `<th>إجراء</th>` : ""}</tr></thead>
+              <tbody>
+                ${displaySuppliers.map(s => `
+                  <tr>
+                    <td><strong>${s.name}</strong></td>
+                    ${SIZES.map(sz => `<td>${Number(s.stock?.[sz] || 0)}</td>`).join("")}
+                    ${canManage && !snap ? `<td><button class="btn-danger" onclick="deleteSupplier('${s.id}')">حذف</button></td>` : ""}
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+          ${canManage ? `
+            <form onsubmit="addSupplier(event)" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+              <input name="name" placeholder="اسم شركة جديدة (مثال: شركة النور)" required style="max-width:300px;" />
+              <button class="btn-accent" type="submit">إضافة شركة</button>
+            </form>
+          ` : ""}
+        </div>
+        <div class="card">
+          <h3>جدول استلام المناديب والأحجام</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>المندوب</th>${SIZES.map(sz => `<th>${sz}</th>`).join("")}<th>الذمة</th><th>تفاصيل</th></tr></thead>
+              <tbody>
+                ${state.users.filter(x => x.role === "rep").map(rep => `
+                  <tr>
+                    <td><strong>${rep.name}</strong></td>
+                    ${SIZES.map(sz => `<td>${Number(rep.picked?.[sz] || 0)}</td>`).join("")}
+                    <td>${repDebt(rep)}</td>
+                    <td><button class="btn-ghost" onclick="ui.drawerRepId='${rep.id}';render();">فتح الدفتر</button></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSalesView(u) {
+      const reps = state.users.filter(x => x.role === "rep" && x.active);
+      return `
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>إضافة وارد أو سحب للمندوب من المستودع</h3>
+            <form onsubmit="handleStockOp(event)" class="grid" style="gap:10px;">
+              <div><label>نوع العملية</label><select name="mode" onchange="document.getElementById('repPickRow').style.display=this.value==='pickup'?'block':'none'"><option value="add">إضافة وارد للمستودع</option><option value="pickup">سحب من المستودع للمندوب</option></select></div>
+              <div><label>الشركة</label><select name="supplierId">${state.suppliers.map(s => `<option value="${s.id}">${s.name}</option>`).join("")}</select></div>
+              <div id="repPickRow" style="display:none;"><label>المندوب</label><select name="repId">${reps.map(r => `<option value="${r.id}">${r.name}</option>`).join("")}</select></div>
+              <div class="grid grid-2">
+                <div><label>المقاس</label><select name="size">${SIZES.map(sz => `<option value="${sz}">${SIZE_LABELS[sz]}</option>`).join("")}</select></div>
+                <div><label>الكمية (كرتون)</label><input type="number" name="qty" min="1" required /></div>
+              </div>
+              <div><label>ملاحظة</label><input name="note" placeholder="اختياري" /></div>
+              <button class="btn-primary" type="submit">تنفيذ العملية</button>
+            </form>
+          </div>
+          ${u.role === "admin" ? `
+            <div class="card">
+              <h3>بيع نقدي داخلي (إيصال قابل للطباعة)</h3>
+              <form onsubmit="handleCashSale(event)" class="grid" style="gap:10px;">
+                <div><label>اسم العميل</label><input name="customer" placeholder="عميل نقدي" /></div>
+                <div><label>الشركة</label><select name="supplierId">${state.suppliers.map(s => `<option value="${s.id}">${s.name}</option>`).join("")}</select></div>
+                <div class="grid grid-2">
+                  <div><label>المقاس</label><select name="size">${SIZES.map(sz => `<option value="${sz}">${SIZE_LABELS[sz]} (${state.prices[sz]})</option>`).join("")}</select></div>
+                  <div><label>الكمية</label><input type="number" name="qty" min="1" required /></div>
+                </div>
+                <button class="btn-accent" type="submit">إصدار إيصال نقدي</button>
+              </form>
+            </div>
+          ` : ""}
+        </div>
+        ${u.role === "admin" ? `
+          <div class="card">
+            <h3>سجل الإيصالات النقدية</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>رقم الإيصال</th><th>التاريخ</th><th>العميل</th><th>الشركة</th><th>المقاس</th><th>الكمية</th><th>الإجمالي</th></tr></thead>
+                <tbody>${state.salesLog.map(r => `<tr><td>${r.id}</td><td>${r.at}</td><td>${r.customer}</td><td>${r.supplier}</td><td>${r.size}</td><td>${r.qty}</td><td>${r.total}</td></tr>`).join("") || `<tr><td colspan="7">لا توجد مبيعات نقدية بعد</td></tr>`}</tbody>
+              </table>
+            </div>
+            <div class="no-print" style="margin-top:10px;"><button class="btn-ghost" onclick="window.print()">طباعة الإيصالات</button></div>
+          </div>
+        ` : ""}
+      `;
+    }
+
+    function renderRepsView() {
+      const reps = state.users.filter(x => x.role === "rep");
+      return `
+        <div class="card">
+          <h3>إضافة مندوب جديد</h3>
+          <form onsubmit="addRep(event)" class="grid grid-3">
+            <input name="name" placeholder="اسم المندوب" required />
+            <input name="username" placeholder="اسم المستخدم" required />
+            <input name="password" type="password" placeholder="كلمة المرور" required />
+            <button class="btn-primary" type="submit">إضافة مندوب</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>قائمة المناديب</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>الاسم</th><th>اليوزر</th><th>الحالة</th><th>الذمة</th><th>إجراءات</th></tr></thead>
+              <tbody>
+                ${reps.map(r => `
+                  <tr>
+                    <td>${r.name}</td><td>${r.username}</td>
+                    <td><span class="pill ${r.active ? "pill-ok" : "pill-off"}">${r.active ? "نشط" : "معطّل"}</span></td>
+                    <td>${repDebt(r)}</td>
+                    <td class="row-actions">
+                      <button class="btn-ghost" onclick="ui.drawerRepId='${r.id}';render();">الدفتر</button>
+                      <button class="btn-warning" onclick="resetRepDaily('${r.id}')">تصفير يومي</button>
+                      <button class="btn-danger" onclick="deleteRep('${r.id}')">حذف</button>
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFarmView(u) {
+      const farmLabel = state.roleLabels.farm || "مدير المزرعة";
+      const dateKey = ui.selectedFarmDate || todayISO();
+      const snap = state.farmSnapshots[dateKey];
+      const stock = snap ? snap.stock : state.farmStock;
+      const grouped = {};
+      state.farmOrders.forEach(o => {
+        const key = `${o.companyName}__${o.deliveryDate}__${o.status}`;
+        if (!grouped[key]) grouped[key] = { companyName: o.companyName, deliveryDate: o.deliveryDate, status: o.status, sizes: emptySizes(), ids: [] };
+        grouped[key].sizes[o.size] = Number(grouped[key].sizes[o.size] || 0) + Number(o.qty || 0);
+        grouped[key].ids.push(o.id);
+      });
+      const rows = Object.values(grouped);
+
+      return `
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;">
+            <div>
+              <h2>${farmLabel} — الجرد اليومي لكراتين البيض</h2>
+              <div style="font-size:13px;color:var(--muted);">${snap ? `لقطة جرد محفوظة بتاريخ ${dateKey} (${snap.capturedAt})` : `جرد اليوم (${dateKey})`}</div>
+            </div>
+            <input type="date" value="${dateKey}" onchange="ui.selectedFarmDate=this.value;render();" style="width:auto;" />
+          </div>
+          <form onsubmit="saveFarmStock(event)" style="margin-top:14px;">
+            <div class="sizes-grid">
+              ${SIZES.map(sz => `<div class="size-box"><div class="size-code">${SIZE_LABELS[sz]}</div><input type="number" min="0" name="farm_${sz}" value="${Number(stock[sz] || 0)}" style="margin-top:6px;text-align:center;" /></div>`).join("")}
+            </div>
+            <div style="margin-top:12px;"><button class="btn-primary" type="submit">حفظ جرد المزرعة</button></div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>تسجيل طلب شركة من المزرعة (كافة الأحجام J–B)</h3>
+          <form onsubmit="addFarmOrderBatch(event)">
+            <div class="grid grid-3" style="margin-bottom:12px;">
+              <div>
+                <label>اسم الشركة</label>
+                <input name="companyName" list="farmSuppliersList" placeholder="مثال: شركة سما أو شركة أحلام" required />
+                <datalist id="farmSuppliersList">${state.suppliers.map(s => `<option value="${s.name}">`).join("")}</datalist>
+              </div>
+              <div><label>موعد التسليم</label><input type="date" name="deliveryDate" value="${todayISO()}" /></div>
+              <div><label>ملاحظات</label><input name="note" placeholder="ملاحظات الطلب" /></div>
+            </div>
+            <div class="sizes-grid">
+              ${SIZES.map(sz => `<div class="size-box"><div class="size-code">${SIZE_LABELS[sz]}</div><input type="number" min="0" name="ord_${sz}" value="0" style="margin-top:6px;text-align:center;" /></div>`).join("")}
+            </div>
+            <div style="margin-top:12px;"><button class="btn-accent" type="submit">رفع طلب الشركة بكافة الأحجام للإدارة</button></div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>مصفوفة طلبات الشركات من المزرعة حسب الأحجام</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>الشركة</th>${SIZES.map(sz => `<th>${sz}</th>`).join("")}<th>الإجمالي</th><th>الحالة</th>${u.role === "admin" ? "<th>إجراء الإدارة</th>" : ""}</tr></thead>
+              <tbody>
+                ${!rows.length ? `<tr><td colspan="${SIZES.length + 4}">لا توجد طلبات مسجلة</td></tr>` : rows.map(g => {
+                  const sum = SIZES.reduce((acc, sz) => acc + Number(g.sizes[sz] || 0), 0);
+                  const pending = g.status !== "مُسلّم للمستودع";
+                  return `
+                    <tr>
+                      <td><strong>${g.companyName}</strong><div style="font-size:11px;color:var(--muted);">${g.deliveryDate}</div></td>
+                      ${SIZES.map(sz => `<td>${Number(g.sizes[sz] || 0)}</td>`).join("")}
+                      <td><strong>${sum}</strong></td>
+                      <td><span class="pill ${pending ? "pill-warn" : "pill-ok"}">${g.status}</span></td>
+                      ${u.role === "admin" ? `<td>${pending ? `<button class="btn-primary" onclick="approveAndTransferBatch('${g.ids.join(",")}')">اعتماد وترحيل</button>` : "تم"}</td>` : ""}
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPricesView(u) {
+      const canEdit = u.role === "admin";
+      return `
+        <div class="card">
+          <h2>أسعار اليوم ${canEdit ? "(تعديل الإدارة)" : "(للقراءة فقط)"}</h2>
+          <form onsubmit="savePrices(event)">
+            <div class="sizes-grid">
+              ${SIZES.map(sz => `<div class="size-box"><div class="size-code">${SIZE_LABELS[sz]}</div><input type="number" name="p_${sz}" value="${Number(state.prices[sz] || 0)}" ${canEdit ? "" : "disabled"} style="margin-top:6px;text-align:center;" /></div>`).join("")}
+            </div>
+            ${canEdit ? `<div style="margin-top:12px;"><button class="btn-primary" type="submit">حفظ الأسعار</button></div>` : ""}
+          </form>
+        </div>
+      `;
+    }
+
+    function renderMyLedger(u) {
+      return `
+        <div class="card">
+          <h2>كشف المندوب — ${u.name}</h2>
+          <p>إجمالي الذمة الحالية: <strong>${repDebt(u)}</strong></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>المقاس</th><th>الكمية المسحوبة</th><th>سعر اليوم</th><th>الإجمالي</th></tr></thead>
+              <tbody>${SIZES.map(sz => { const q = Number(u.picked?.[sz] || 0); const p = Number(state.prices[sz] || 0); return `<tr><td>${SIZE_LABELS[sz]}</td><td>${q}</td><td>${p}</td><td>${q * p}</td></tr>`; }).join("")}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAccountsView(u) {
+      if (u.role !== "admin") return "";
+      const whLabel = state.roleLabels.warehouse || "أمين المستودع";
+      const farmLabel = state.roleLabels.farm || "مدير المزرعة";
+      return `
+        <div class="card">
+          <h2>تسليم منصب وتغيير الاسم (أمين المستودع / مدير المزرعة)</h2>
+          <form onsubmit="handleRoleHandover(event)" class="grid grid-3">
+            <div><label>المنصب</label><select name="role"><option value="warehouse">${whLabel} (warehouse)</option><option value="farm">${farmLabel} (farm)</option></select></div>
+            <div><label>تعديل مسمى المنصب (اختياري)</label><input name="roleTitle" placeholder="مثال: مسؤول المزرعة" /></div>
+            <div><label>الاسم الجديد للمسؤول</label><input name="newName" placeholder="الاسم الكامل" required /></div>
+            <div><label>اسم المستخدم الجديد</label><input name="newUsername" placeholder="username" required /></div>
+            <div><label>كلمة المرور الجديدة</label><input name="newPassword" type="password" placeholder="password" required /></div>
+            <div style="display:flex;align-items:end;"><button class="btn-warning" type="submit" style="width:100%;">إيقاف السابق وتسليم المنصب</button></div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>إدارة جميع الحسابات</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>الاسم</th><th>الدور</th><th>اليوزر</th><th>الباسورد</th><th>الحالة</th><th>حفظ</th></tr></thead>
+              <tbody>
+                ${state.users.map(usr => `
+                  <tr>
+                    <td><input id="n_${usr.id}" value="${usr.name}" /></td>
+                    <td>${usr.role}</td>
+                    <td><input id="u_${usr.id}" value="${usr.username}" /></td>
+                    <td><input id="p_${usr.id}" value="${usr.password}" /></td>
+                    <td><select id="a_${usr.id}"><option value="1" ${usr.active ? "selected" : ""}>نشط</option><option value="0" ${!usr.active ? "selected" : ""}>معطّل</option></select></td>
+                    <td><button class="btn-primary" onclick="updateUserCredentials('${usr.id}', document.getElementById('n_${usr.id}').value, document.getElementById('u_${usr.id}').value, document.getElementById('p_${usr.id}').value, document.getElementById('a_${usr.id}').value==='1')">حفظ</button></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>النسخ الاحتياطي والاستيراد (JSON)</h3>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <button class="btn-ghost" onclick="exportJSON()">تصدير نسخة JSON</button>
+            <input type="file" accept="application/json" onchange="importJSON(event)" style="width:auto;" />
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAuditView() {
+      return `
+        <div class="card">
+          <h2>سجل التدقيق (Audit Log)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>الوقت</th><th>المنفّذ</th><th>الإجراء</th><th>التفاصيل</th></tr></thead>
+              <tbody>${state.auditLog.map(a => `<tr><td>${a.at}</td><td>${a.actor}</td><td>${a.action}</td><td>${a.details}</td></tr>`).join("") || `<tr><td colspan="4">لا توجد سجلات</td></tr>`}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRepDrawer() {
+      if (!ui.drawerRepId) return "";
+      const rep = state.users.find(x => x.id === ui.drawerRepId);
+      if (!rep) return "";
+      return `
+        <div class="drawer-backdrop" onclick="if(event.target===this){ui.drawerRepId=null;render();}">
+          <div class="drawer">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <h3>دفتر المندوب: ${rep.name}</h3>
+              <button class="btn-ghost" onclick="ui.drawerRepId=null;render();">إغلاق</button>
+            </div>
+            <p>الذمة الإجمالية: <strong>${repDebt(rep)}</strong></p>
+            <table>
+              <thead><tr><th>المقاس</th><th>المسحوب</th><th>السعر</th><th>المجموع</th></tr></thead>
+              <tbody>${SIZES.map(sz => { const q = Number(rep.picked?.[sz] || 0); const p = Number(state.prices[sz] || 0); return `<tr><td>${sz}</td><td>${q}</td><td>${p}</td><td>${q * p}</td></tr>`; }).join("")}</tbody>
+            </table>
+            <div style="margin-top:14px;"><button class="btn-warning" onclick="resetRepDaily('${rep.id}')">تصفير يومي معزول</button></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLogin() {
+      return `
+        <div class="card login-box">
+          <h2>تسجيل الدخول — ${state.companyName}</h2>
+          <p style="font-size:13px;color:var(--muted);">أدخل اسم المستخدم وكلمة المرور الخاصة بدورك.</p>
+          <form onsubmit="handleLogin(event)" class="grid" style="gap:10px;">
+            <div><label>اسم المستخدم</label><input name="username" required autocomplete="username" /></div>
+            <div><label>كلمة المرور</label><input name="password" type="password" required autocomplete="current-password" /></div>
+            <button class="btn-primary" type="submit">دخول</button>
+          </form>
+        </div>
+      `;
+    }
+
+    function render() {
+      const root = document.getElementById("app");
+      try {
+        const u = currentUser();
+        if (!u) {
+          root.innerHTML = renderLogin() + (ui.toast ? `<div class="toast">${ui.toast}</div>` : "");
+          return;
+        }
+        const tabs = allowedTabsForRole(u.role);
+        if (!tabs.includes(ui.tab)) ui.tab = tabs[0];
+
+        let body = "";
+        if (ui.tab === "warehouse") body = renderWarehouseView(u);
+        else if (ui.tab === "sales") body = renderSalesView(u);
+        else if (ui.tab === "reps") body = renderRepsView();
+        else if (ui.tab === "farm") body = renderFarmView(u);
+        else if (ui.tab === "prices") body = renderPricesView(u);
+        else if (ui.tab === "my_ledger") body = renderMyLedger(u);
+        else if (ui.tab === "accounts") body = renderAccountsView(u);
+        else if (ui.tab === "audit") body = renderAuditView();
+
+        root.innerHTML = `
+          <header class="app-header no-print">
+            <div class="brand">
+              <span class="brand-badge">${state.companyName}</span>
+              <div>
+                <div style="font-weight:700;font-size:14px;">${u.name}</div>
+                <div style="font-size:11px;color:var(--muted);">الدور: ${u.role} ${u.role === "rep" ? "• قفل تلقائي" : "• بدون قفل تلقائي"}</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="live-clock" id="liveClock">${todayISO()} | ${nowTimeStr()}</span>
+              <button class="btn-ghost" onclick="logout()">خروج</button>
+            </div>
+          </header>
+          <nav class="nav-tabs no-print">
+            ${tabs.map(t => `<button class="tab-btn ${ui.tab === t ? "active" : ""}" onclick="ui.tab='${t}';render();">${tabLabel(t)}</button>`).join("")}
+          </nav>
+          <main class="container">${body}</main>
+          ${renderRepDrawer()}
+          ${ui.toast ? `<div class="toast">${ui.toast}</div>` : ""}
+        `;
+      } catch (err) {
+        root.innerHTML = `<div class="error-banner">حدث خطأ في العرض: ${err.message}</div>`;
+      }
+    }
+
+    window.render = render;
+    render();
+  </script>
+</body>
+</html>
