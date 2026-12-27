@@ -1262,3 +1262,30 @@
   </script>
 </body>
 </html>
+<script>
+(function () {
+  const URL = "https://gtmotzbrvvgsjrgwvzcy.supabase.co";
+  const KEY = "sb_publishable_1JhA7DpNBxSgfPsaVDZOSQ_BY7z6VHg";
+  const ROW = "sama_main_state";
+  if (!KEY || KEY.includes("الصق_")) return;
+  const h = { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" };
+  async function pull() {
+    try {
+      const r = await fetch(`${URL}/rest/v1/sama_state?id=eq.${ROW}&select=data`, { headers: h });
+      const rows = await r.json();
+      if (rows?.[0]?.data) Object.entries(rows[0].data).forEach(([k, v]) => localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v)));
+    } catch {}
+  }
+  async function push() {
+    try {
+      const d = {};
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); d[k] = localStorage.getItem(k); }
+      await fetch(`${URL}/rest/v1/sama_state`, { method: "POST", headers: h, body: JSON.stringify([{ id: ROW, data: d, updated_at: new Date().toISOString() }]) });
+    } catch {}
+  }
+  const orig = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = (k, v) => { orig(k, v); clearTimeout(window.__t); window.__t = setTimeout(push, 800); };
+  window.addEventListener("DOMContentLoaded", () => pull().then(() => { if (!sessionStorage.getItem("__s")) { sessionStorage.setItem("__s", "1"); location.reload(); } }));
+})();
+</script>
+
